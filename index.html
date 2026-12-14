@@ -1,0 +1,4057 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080a10">
+<meta name="description" content="Y. Yeojun의 두 번째 음악 교육 프로젝트 — 감성 스토리 3D 청음 아케이드 RESONANCE(레조넌스)">
+<title>RESONANCE(레조넌스) : 사라진 소리의 조율사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* =====================================================================
+     DESIGN TOKENS — PODIUM Heritage (Midnight Navy, Ivory, Brass Gold)
+     ===================================================================== */
+  :root {
+    --bg: #080a10;
+    --bg-deep: #05060b;
+    --glass: rgba(14, 18, 28, 0.74);
+    --glass-strong: rgba(11, 14, 22, 0.92);
+    --ink: #ebe5d6;
+    --ink2: #cdc5b6;
+    --mute: #928b7f;
+    --faint: #57534b;
+    --gold: #d6bd86;
+    --gold2: #f5df9f;
+    --rose-gold: #e6a89c;
+    --sage: #8fc19b;
+    --rose: #de7878;
+    --cyan: #8ab8d6;
+    --rule: rgba(235, 229, 214, 0.14);
+    --rule-gold: rgba(214, 189, 134, 0.36);
+    --serif: "Noto Serif KR", "Nanum Myeongjo", serif;
+    --cinzel: "Cinzel", "Noto Serif KR", serif;
+    --sans: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-weight: 400;
+    word-break: keep-all; overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased; overscroll-behavior: none;
+  }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
+  button:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+  .num { font-variant-numeric: tabular-nums lining-nums; }
+  .eyebrow {
+    font-family: var(--cinzel); font-size: 10.5px; letter-spacing: 0.32em;
+    color: var(--gold); text-transform: uppercase; font-weight: 500;
+  }
+  .gold-shimmer {
+    background: linear-gradient(110deg, #b89552 0%, #f7e6b7 36%, #d6bd86 54%, #fff4d2 72%, #b89552 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shimmer 4.8s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 220% center; } }
+
+  /* Full-Screen 60fps Canvas & FX Overlay */
+  #bg-canvas, #fx-canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; display: block;
+  }
+  #bg-canvas { z-index: 0; }
+  #fx-canvas { z-index: 45; }
+
+  /* =====================================================================
+     CINEMATIC OPENING (EAR VORTEX + EXTENDED Y. YEOJUN CREDITS)
+     ===================================================================== */
+  #opening {
+    position: fixed; inset: 0; z-index: 300;
+    background: #040509; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 1s ease;
+  }
+  #opening.done { opacity: 0; pointer-events: none; }
+  #opening-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .cinema-bar {
+    position: absolute; left: 0; right: 0; height: 0; background: #020305;
+    z-index: 4; transition: height 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cinema-bar.top { top: 0; border-bottom: 1px solid rgba(214, 189, 134, 0.2); }
+  .cinema-bar.bot { bottom: 0; border-top: 1px solid rgba(214, 189, 134, 0.2); }
+  #opening.letterbox .cinema-bar { height: clamp(44px, 11vh, 96px); }
+
+  .op-layer {
+    position: absolute; inset: 0; z-index: 3;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 0 24px; pointer-events: none;
+    opacity: 0; transform: translateY(14px) scale(0.98);
+    transition: opacity 1.1s ease, transform 1.1s ease;
+  }
+  .op-layer.show { opacity: 1; transform: translateY(0) scale(1); }
+  .op-rule {
+    width: 0; height: 1px; margin: 16px auto;
+    background: linear-gradient(90deg, transparent, var(--gold2), transparent);
+    transition: width 1.3s ease;
+  }
+  .op-layer.show .op-rule { width: min(280px, 64vw); }
+  .op-credit-eyebrow {
+    font-family: var(--cinzel); font-size: clamp(10.5px, 2vw, 13.5px);
+    letter-spacing: 0.44em; color: var(--gold); margin-bottom: 10px;
+  }
+  .op-credit-name {
+    font-family: var(--cinzel); font-size: clamp(34px, 7.8vw, 64px);
+    letter-spacing: 0.24em; font-weight: 500; line-height: 1.15;
+  }
+  .op-credit-sub {
+    font-family: var(--serif); font-size: clamp(12.5px, 2.5vw, 15.5px);
+    color: var(--ink2); letter-spacing: 0.12em; margin-top: 6px;
+  }
+  .op-main-title {
+    font-family: var(--cinzel); font-size: clamp(34px, 8vw, 68px);
+    letter-spacing: 0.26em; font-weight: 500; line-height: 1.2;
+  }
+  .op-main-sub {
+    font-family: var(--serif); font-size: clamp(14px, 3vw, 18px);
+    letter-spacing: 0.18em; color: var(--ink2); margin-top: 10px;
+  }
+  .op-skip {
+    position: absolute; right: 20px; bottom: calc(18px + var(--safe-b)); z-index: 6;
+    font-size: 11px; letter-spacing: 0.22em; color: rgba(235, 229, 214, 0.6);
+    padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(235, 229, 214, 0.2);
+    background: rgba(6, 7, 12, 0.7); backdrop-filter: blur(6px);
+    transition: all 0.2s;
+  }
+  .op-skip:hover { color: var(--gold2); border-color: var(--gold); }
+
+  /* =====================================================================
+     APP SHELL & TOP UTILITY BAR
+     ===================================================================== */
+  #app { position: relative; z-index: 1; min-height: 100dvh; display: flex; flex-direction: column; }
+  .screen { display: none; flex: 1; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  .home-util {
+    position: fixed; top: calc(12px + var(--safe-t)); left: 16px; right: 16px;
+    z-index: 25; display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; pointer-events: none;
+  }
+  .util-group { display: flex; gap: 8px; pointer-events: auto; flex-wrap: wrap; }
+  .util-btn {
+    font-size: 11px; letter-spacing: 0.14em; color: var(--gold2);
+    padding: 7px 12px; border-radius: 999px;
+    background: rgba(9, 12, 20, 0.8); border: 1px solid var(--rule);
+    backdrop-filter: blur(10px); transition: all 0.2s;
+  }
+  .util-btn:hover { border-color: var(--gold); color: var(--ink); transform: translateY(-1px); }
+  .util-btn.off { color: var(--faint); }
+
+  /* =====================================================================
+     HOME SCREEN — PROFILE, QUESTS, ARCADE 3 MODES, 12-STAGE CURRICULUM
+     ===================================================================== */
+  #screen-home {
+    align-items: center;
+    padding: calc(68px + var(--safe-t)) 18px calc(44px + var(--safe-b));
+  }
+  .home-inner { width: 100%; max-width: 900px; }
+  .home-head { text-align: center; padding-bottom: 20px; }
+  .home-head h1 {
+    font-family: var(--cinzel); font-weight: 500;
+    font-size: clamp(30px, 6vw, 52px); letter-spacing: 0.18em;
+    margin: 8px 0 4px; line-height: 1.2;
+  }
+  .home-head .ko-sub {
+    font-family: var(--serif); font-size: clamp(14.5px, 2.8vw, 18px);
+    color: var(--ink2); letter-spacing: 0.14em;
+  }
+
+  /* Tuner Profile Bar */
+  .profile-bar {
+    display: grid; grid-template-columns: minmax(0, 1.3fr) auto auto;
+    align-items: center; gap: 12px 18px;
+    background: var(--glass); border: 1px solid var(--rule-gold);
+    border-radius: var(--radius); padding: 14px 18px; margin-bottom: 16px;
+    backdrop-filter: blur(12px);
+  }
+  .prof-lv { display: flex; flex-direction: column; gap: 5px; }
+  .prof-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .lv-badge {
+    font-family: var(--cinzel); font-size: 11px; font-weight: 600;
+    color: #080a10; background: linear-gradient(135deg, #f5df9f, #c8a45c);
+    padding: 2px 8px; border-radius: 4px; letter-spacing: 0.08em;
+  }
+  .prof-title { font-family: var(--serif); font-size: 15px; color: var(--ink); }
+  .exp-track { height: 5px; background: rgba(235, 229, 214, 0.12); border-radius: 4px; overflow: hidden; }
+  .exp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width 0.5s ease; }
+  .exp-text { font-size: 10.5px; color: var(--mute); }
+
+  .prof-stat {
+    display: flex; flex-direction: column; align-items: flex-end;
+    padding-left: 16px; border-left: 1px solid var(--rule);
+  }
+  .prof-stat span { font-size: 10px; letter-spacing: 0.14em; color: var(--mute); }
+  .prof-stat b { font-family: var(--cinzel); font-size: 18px; color: var(--gold2); }
+  .prof-inst-btn {
+    padding: 8px 13px; border-radius: 8px; font-size: 12px;
+    border: 1px solid var(--rule-gold); background: rgba(214, 189, 134, 0.12);
+    color: var(--gold2); transition: all 0.2s; white-space: nowrap;
+  }
+  .prof-inst-btn:hover { background: rgba(214, 189, 134, 0.24); color: var(--ink); }
+  @media (max-width: 640px) {
+    .profile-bar { grid-template-columns: 1fr auto; }
+    .prof-inst-btn { grid-column: 1 / -1; text-align: center; }
+  }
+
+  /* 3 Real-Time Quest Cards */
+  .quest-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px; margin-bottom: 20px;
+  }
+  @media (max-width: 680px) { .quest-grid { grid-template-columns: 1fr; } }
+  .q-card {
+    background: var(--glass); border: 1px solid var(--rule);
+    border-radius: 10px; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 6px;
+    backdrop-filter: blur(10px);
+  }
+  .q-card.ready { border-color: var(--gold2); box-shadow: 0 0 18px rgba(245, 223, 159, 0.16); }
+  .q-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .q-name { font-size: 12.5px; color: var(--ink); font-weight: 500; }
+  .q-rew { font-size: 11px; color: var(--gold2); white-space: nowrap; }
+  .q-bar { height: 4px; background: rgba(235, 229, 214, 0.12); border-radius: 3px; overflow: hidden; }
+  .q-bar i { display: block; height: 100%; background: var(--gold); transition: width 0.4s; }
+  .q-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--mute); }
+  .q-claim {
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    background: linear-gradient(135deg, #f5df9f, #c8a45c); color: #080a10;
+    animation: pulseGlow 1.6s infinite;
+  }
+  @keyframes pulseGlow { 50% { box-shadow: 0 0 14px rgba(245, 223, 159, 0.8); } }
+
+  /* Tabs */
+  .tabs {
+    display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--rule); margin-bottom: 18px;
+  }
+  .tabs button {
+    padding: 11px 6px 10px; font-family: var(--serif); font-size: 15px;
+    letter-spacing: 0.08em; color: var(--mute); border-bottom: 2px solid transparent;
+    margin-bottom: -1px; transition: all 0.2s;
+  }
+  .tabs button.on { color: var(--gold2); border-bottom-color: var(--gold); }
+  .tab-pane.hidden { display: none; }
+
+  .bar-row {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+  }
+  .mode-pill {
+    display: inline-flex; border: 1px solid var(--rule-gold); border-radius: 999px;
+    background: rgba(8, 10, 16, 0.78); padding: 3px; gap: 3px;
+  }
+  .mode-pill button {
+    padding: 6px 12px; border-radius: 999px; font-size: 11.5px; color: var(--mute); transition: all 0.2s;
+  }
+  .mode-pill button.on {
+    background: linear-gradient(135deg, rgba(214,189,134,0.28), rgba(214,189,134,0.1));
+    color: var(--gold2); box-shadow: inset 0 0 0 1px rgba(245,223,159,0.4);
+  }
+
+  /* 4 Acts × 12 Stages Curriculum */
+  .act-block { margin-bottom: 22px; }
+  .act-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--rule);
+  }
+  .act-header h3 { font-family: var(--serif); font-weight: 400; font-size: 16.5px; color: var(--ink); }
+  .act-header h3 span { font-family: var(--cinzel); color: var(--gold); margin-right: 8px; font-size: 13px; }
+  .act-header small { font-size: 11.5px; color: var(--mute); }
+
+  .stage-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px; perspective: 1000px;
+  }
+  @media (max-width: 720px) { .stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .stage-grid { grid-template-columns: 1fr; } }
+
+  .st-card {
+    position: relative; overflow: hidden; text-align: left;
+    padding: 15px 14px; border-radius: var(--radius);
+    background: var(--glass); border: 1px solid var(--rule);
+    backdrop-filter: blur(10px);
+    display: flex; flex-direction: column; gap: 6px;
+    transform-style: preserve-3d;
+    transition: transform 0.16s ease-out, border-color 0.22s, box-shadow 0.22s;
+  }
+  .st-card:hover {
+    border-color: var(--rule-gold);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 20px rgba(214, 189, 134, 0.14);
+  }
+  .st-card .glare {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(245, 223, 159, 0.22), transparent 60%);
+    transition: opacity 0.22s;
+  }
+  .st-card:hover .glare { opacity: 1; }
+  .st-top { display: flex; justify-content: space-between; align-items: center; }
+  .st-no { font-family: var(--cinzel); font-size: 11px; letter-spacing: 0.18em; color: var(--gold); }
+  .st-stars { font-size: 13px; letter-spacing: 2px; color: rgba(235, 229, 214, 0.18); }
+  .st-stars b { color: var(--gold2); font-weight: 400; text-shadow: 0 0 8px rgba(245, 223, 159, 0.6); }
+  .st-title { font-family: var(--serif); font-size: 15.5px; color: var(--ink); line-height: 1.35; }
+  .st-desc { font-size: 11.5px; color: var(--mute); line-height: 1.5; flex: 1; }
+  .st-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 8px; border-top: 1px solid rgba(235, 229, 214, 0.08);
+    font-size: 11px; color: var(--gold2);
+  }
+
+  /* Endless Rush 60s Card */
+  .rush-card {
+    background: linear-gradient(145deg, rgba(22, 18, 28, 0.84), rgba(10, 14, 24, 0.88));
+    border: 1px solid var(--rule-gold); border-radius: var(--radius);
+    padding: 28px 24px; text-align: center; backdrop-filter: blur(12px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+  .rush-card h2 { font-family: var(--cinzel); font-size: clamp(24px, 5vw, 34px); letter-spacing: 0.16em; margin: 8px 0 10px; }
+  .rush-card p { font-size: 13.5px; color: var(--ink2); line-height: 1.8; max-width: 34em; margin: 0 auto 20px; }
+  .rush-best-box {
+    display: inline-flex; align-items: baseline; gap: 12px;
+    padding: 10px 22px; border-radius: 999px; margin-bottom: 22px;
+    background: rgba(6, 8, 14, 0.72); border: 1px solid var(--rule);
+  }
+  .rush-best-box span { font-family: var(--cinzel); font-size: 10.5px; letter-spacing: 0.24em; color: var(--mute); }
+  .rush-best-box b { font-family: var(--cinzel); font-size: 26px; color: var(--gold2); }
+  .primary-btn {
+    width: 100%; max-width: 380px; padding: 15px 20px; border-radius: 10px;
+    background: linear-gradient(135deg, rgba(214,189,134,0.3), rgba(214,189,134,0.12));
+    border: 1px solid var(--gold); color: var(--gold2);
+    font-family: var(--serif); font-size: 16px; letter-spacing: 0.14em;
+    transition: all 0.2s;
+  }
+  .primary-btn:hover { background: rgba(214,189,134,0.36); color: var(--ink); transform: translateY(-1px); }
+
+  .home-foot {
+    margin-top: 28px; text-align: center; font-family: var(--serif);
+    font-style: italic; font-size: 11.5px; letter-spacing: 0.1em; color: var(--faint);
+  }
+  .visits {
+    margin-top: 8px; text-align: center; font-size: 10.5px;
+    letter-spacing: 0.12em; color: #6b665d;
+  }
+  .visits b {
+    font-weight: 400; color: #9c9588;
+    font-variant-numeric: tabular-nums lining-nums; margin-left: 5px;
+  }
+  .visits span { margin: 0 10px; color: #4a4740; }
+
+  /* =====================================================================
+     GAMEPLAY SCREEN (STORY & RUSH)
+     ===================================================================== */
+  #screen-play, #screen-arcade {
+    padding: calc(10px + var(--safe-t)) 14px calc(20px + var(--safe-b));
+    align-items: center;
+  }
+  .play-wrap {
+    width: 100%; max-width: 840px; flex: 1;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .play-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--rule);
+  }
+  .back-btn { font-size: 12.5px; letter-spacing: 0.08em; color: var(--ink2); padding: 6px 4px; }
+  .back-btn:hover { color: var(--gold2); }
+  .play-title-box { text-align: center; min-width: 0; }
+  .play-title-box h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(14.5px, 2.8vw, 18px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .play-lives { display: flex; gap: 5px; align-items: center; }
+  .heart-crystal {
+    display: inline-block; width: 11px; height: 15px;
+    clip-path: polygon(50% 0%, 100% 36%, 50% 100%, 0% 36%);
+    background: linear-gradient(180deg, #fff2c6, #c8a45c);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .heart-crystal.lost { opacity: 0.18; transform: scale(0.72); background: var(--mute); }
+
+  /* HUD & Time Tension Bar */
+  .hud-row {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px; background: var(--glass); border: 1px solid var(--rule);
+    border-radius: var(--radius); padding: 9px 12px; backdrop-filter: blur(10px);
+  }
+  .hud-item { display: flex; flex-direction: column; align-items: center; }
+  .hud-item span { font-family: var(--cinzel); font-size: 9px; letter-spacing: 0.2em; color: var(--mute); }
+  .hud-item b { font-family: var(--cinzel); font-weight: 500; font-size: 19px; color: var(--ink); margin-top: 1px; transition: transform 0.15s; }
+  .hud-item b.bounce { animation: comboBounce 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes comboBounce { 0% { transform: scale(1); } 45% { transform: scale(1.38); } 100% { transform: scale(1); } }
+  .hud-item b.fever { color: var(--gold2); text-shadow: 0 0 14px rgba(245, 223, 159, 0.85); }
+  .hud-item b.overdrive { color: var(--rose-gold); text-shadow: 0 0 18px rgba(230, 168, 156, 0.95); }
+
+  .tension-track { height: 5px; background: rgba(235, 229, 214, 0.1); border-radius: 4px; overflow: hidden; }
+  .tension-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold2));
+    transition: width 0.08s linear, background 0.3s;
+  }
+  .tension-fill.low { background: linear-gradient(90deg, #c94b4b, #f08a8a); }
+
+  /* Stage Center Card + Resonance Orb + Micro-Shake */
+  .stage-card {
+    position: relative; background: var(--glass); border: 1px solid var(--rule);
+    border-radius: var(--radius); padding: 14px 14px 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.3s;
+  }
+  .stage-card.fever { border-color: rgba(245, 223, 159, 0.55); }
+  .stage-card.overdrive { border-color: rgba(230, 168, 156, 0.72); box-shadow: 0 0 32px rgba(230, 168, 156, 0.22); }
+  .stage-card.shake-ok { animation: shakeOk 0.24s ease; }
+  .stage-card.shake-miss { animation: shakeMiss 0.34s ease; }
+  @keyframes shakeOk { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-3px); } }
+  @keyframes shakeMiss { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
+
+  .stage-visual-row {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  #orb-canvas { width: 76px; height: 76px; flex-shrink: 0; }
+  .staff-box { flex: 1; max-width: 500px; height: 112px; display: flex; align-items: center; justify-content: center; }
+  .staff-box svg { width: 100%; height: 100%; overflow: visible; }
+  @media (max-width: 520px) { #orb-canvas { width: 58px; height: 58px; } }
+
+  .prompt-label { font-family: var(--serif); font-size: clamp(14.5px, 2.8vw, 18px); color: var(--ink); text-align: center; }
+  .tip-bar { min-height: 20px; font-size: 12px; color: var(--gold2); text-align: center; }
+
+  /* Floating Score Popup */
+  .float-pop {
+    position: absolute; top: 14px; right: 16px; pointer-events: none;
+    font-family: var(--cinzel); font-size: 16px; letter-spacing: 0.14em;
+    opacity: 0; transform: translateY(8px);
+  }
+  .float-pop.anim { animation: floatUp 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translateY(10px) scale(0.85); }
+    20% { opacity: 1; transform: translateY(0) scale(1.08); }
+    80% { opacity: 1; transform: translateY(-10px) scale(1); }
+    100% { opacity: 0; transform: translateY(-22px) scale(0.95); }
+  }
+  .float-pop.perfect { color: var(--gold2); text-shadow: 0 0 14px rgba(245, 223, 159, 0.9); }
+  .float-pop.great { color: var(--sage); }
+  .float-pop.good { color: var(--cyan); }
+  .float-pop.miss { color: var(--rose); }
+
+  /* Tactical Tuner Skills Bar */
+  .skills-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+  .skill-btn {
+    padding: 7px 12px; border-radius: 999px; font-size: 11.5px; letter-spacing: 0.04em;
+    color: var(--ink2); border: 1px solid var(--rule); background: rgba(7, 9, 15, 0.78);
+    display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;
+  }
+  .skill-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold2); transform: translateY(-1px); }
+  .skill-btn b {
+    font-family: var(--cinzel); font-size: 10px; padding: 1px 6px; border-radius: 999px;
+    background: rgba(214, 189, 134, 0.2); color: var(--gold2);
+  }
+  .skill-btn.replay-main { border-color: var(--rule-gold); color: var(--gold2); }
+
+  /* Motif Input Pills */
+  .motif-bar { display: none; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; }
+  .motif-bar.show { display: flex; }
+  .motif-pill {
+    min-width: 44px; height: 30px; padding: 0 8px; border-radius: 6px;
+    border: 1px dashed var(--rule); display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 13.5px; color: var(--mute);
+  }
+  .motif-pill.filled { border-style: solid; border-color: var(--gold); color: var(--ink); background: rgba(214,189,134,0.16); }
+  .motif-pill.ok { border-color: var(--sage); color: var(--sage); }
+  .motif-pill.miss { border-color: var(--rose); color: var(--rose); }
+
+  /* 3D Grand Piano Keyboard */
+  .answer-area { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .piano-frame {
+    position: relative; width: 100%; max-width: 660px; margin: 0 auto;
+    padding: 11px 10px 10px; border-radius: 14px;
+    background: linear-gradient(180deg, #1b1815 0%, #0d0c0b 100%);
+    border: 1px solid rgba(214, 189, 134, 0.32);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    user-select: none;
+  }
+  .piano-felt { height: 4px; margin-bottom: 4px; border-radius: 2px; background: linear-gradient(90deg, #4a151b, #7d2029, #4a151b); }
+  .piano-keys { position: relative; width: 100%; height: clamp(146px, 23vh, 194px); display: flex; gap: 3px; }
+  .wkey {
+    position: relative; flex: 1; border-radius: 0 0 8px 8px;
+    background: linear-gradient(180deg, #e9e2d3 0%, #faf6ec 78%, #d6ccb8 100%);
+    border: 1px solid rgba(255, 255, 255, 0.35); color: #29241d;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+    padding-bottom: 10px; gap: 2px;
+    box-shadow: inset 0 -6px 10px rgba(0,0,0,0.12), 0 6px 12px rgba(0,0,0,0.5);
+    transition: transform 0.07s, box-shadow 0.12s, background 0.12s;
+  }
+  .wkey:hover { background: linear-gradient(180deg, #f4eee2 0%, #fffefb 85%, #e2d8c5 100%); }
+  .wkey:active, .wkey.active { transform: translateY(4px); background: linear-gradient(180deg, #efe4ca 0%, #f5e6be 100%); box-shadow: 0 0 20px rgba(245, 223, 159, 0.6); }
+  .wkey.hint-zone { box-shadow: inset 0 0 0 2.5px var(--gold), 0 0 18px rgba(245, 223, 159, 0.55); }
+  .wkey.ok { background: linear-gradient(180deg, #bdddc3 0%, #8fc19b 100%); color: #0a140d; }
+  .wkey.miss { background: linear-gradient(180deg, #ebb0b0 0%, #de7878 100%); color: #1f0808; }
+  .wkey b { font-family: var(--serif); font-size: clamp(12.5px, 2.5vw, 15.5px); font-weight: 600; }
+  .wkey small { font-size: 9px; color: #7d7567; }
+
+  .bkey {
+    position: absolute; top: 0; width: 7.4%; height: 58%; z-index: 3;
+    border-radius: 0 0 6px 6px;
+    background: linear-gradient(180deg, #2d303a 0%, #12141a 65%, #07080b 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 -4px 5px rgba(255,255,255,0.08), 0 6px 10px rgba(0,0,0,0.75);
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+    padding-bottom: 7px; color: rgba(235, 229, 214, 0.5);
+    font-size: 9px; transition: transform 0.07s, box-shadow 0.12s;
+  }
+  .bkey:hover { border-color: var(--gold); color: var(--gold2); }
+  .bkey:active, .bkey.active { transform: translateY(3px); border-color: var(--gold2); color: var(--gold2); box-shadow: 0 0 16px rgba(245, 223, 159, 0.65); }
+  .bkey.hint-zone { border-color: var(--gold2); box-shadow: 0 0 16px rgba(245, 223, 159, 0.7); }
+  .bkey.ok { background: linear-gradient(180deg, #8fc19b, #538a62); color: #051008; }
+  .bkey.miss { background: linear-gradient(180deg, #de7878, #9c3838); color: #fff; }
+
+  /* Choice Grid */
+  .choice-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px; width: 100%; max-width: 640px; margin: 0 auto;
+  }
+  .choice-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 520px) { .choice-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .choice-btn {
+    position: relative; padding: 14px 10px; border-radius: 10px;
+    background: var(--glass); border: 1px solid var(--rule);
+    text-align: center; backdrop-filter: blur(8px); transition: all 0.18s;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(214, 189, 134, 0.12); transform: translateY(-1px); }
+  .choice-btn.eliminated { opacity: 0.16; pointer-events: none; transform: scale(0.95); }
+  .choice-btn.ok { border-color: var(--sage); background: rgba(143, 193, 155, 0.24); }
+  .choice-btn.miss { border-color: var(--rose); background: rgba(222, 120, 120, 0.24); }
+  .choice-btn b { display: block; font-family: var(--serif); font-weight: 400; font-size: 15.5px; color: var(--ink); }
+  .choice-btn span { display: block; font-size: 11px; color: var(--mute); margin-top: 2px; }
+  .choice-btn .kbd { position: absolute; top: 6px; left: 8px; font-size: 9.5px; color: var(--faint); }
+
+  /* =====================================================================
+     3-MODE ARCADE ARENA (JAM · ORBIT DEFENSE · MELODY RESTORE)
+     ===================================================================== */
+  .arcade-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px; margin-bottom: 14px;
+  }
+  @media (max-width: 760px) { .arcade-grid { grid-template-columns: 1fr; } }
+  .arc-card {
+    position: relative; overflow: hidden; text-align: left;
+    padding: 18px 16px; border-radius: 14px;
+    background: linear-gradient(155deg, rgba(20, 24, 38, 0.86), rgba(9, 11, 18, 0.92));
+    border: 1px solid var(--rule-gold);
+    backdrop-filter: blur(12px);
+    display: flex; flex-direction: column; gap: 8px;
+    transition: transform 0.18s ease, box-shadow 0.22s ease, border-color 0.22s;
+  }
+  .arc-card:hover {
+    transform: translateY(-3px); border-color: var(--gold2);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 24px rgba(245, 223, 159, 0.18);
+  }
+  .arc-badge {
+    display: inline-block; align-self: flex-start;
+    font-family: var(--cinzel); font-size: 9.5px; letter-spacing: 0.2em;
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(214, 189, 134, 0.16); color: var(--gold2);
+    border: 1px solid rgba(214, 189, 134, 0.35);
+  }
+  .arc-card h3 { font-family: var(--serif); font-size: 18px; font-weight: 500; color: var(--ink); }
+  .arc-card p { font-size: 12px; color: var(--ink2); line-height: 1.65; flex: 1; }
+  .arc-song-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+  .arc-song-pill {
+    padding: 4px 9px; border-radius: 999px; font-size: 11px;
+    border: 1px solid var(--rule); color: var(--mute); background: rgba(6, 8, 14, 0.7);
+  }
+  .arc-song-pill.on { border-color: var(--gold2); color: var(--gold2); background: rgba(214, 189, 134, 0.18); }
+  .arc-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 10px; margin-top: 4px; border-top: 1px solid var(--rule);
+    font-size: 11.5px; color: var(--gold2);
+  }
+  .arc-play-btn {
+    padding: 6px 13px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    background: linear-gradient(135deg, #f5df9f, #c8a45c); color: #080a10;
+  }
+
+  .arc-stage-box {
+    position: relative; width: 100%; height: clamp(210px, 34vh, 300px);
+    background: rgba(6, 8, 14, 0.88); border: 1px solid var(--rule-gold);
+    border-radius: var(--radius); overflow: hidden;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+  }
+  #arcade-canvas { width: 100%; height: 100%; display: block; }
+  .arc-status-bar {
+    position: absolute; top: 10px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none; gap: 8px;
+  }
+  .arc-phase-pill {
+    padding: 4px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    letter-spacing: 0.08em; background: rgba(8, 10, 16, 0.85);
+    border: 1px solid var(--rule-gold); color: var(--gold2);
+  }
+  .arc-phase-pill.play { border-color: var(--sage); color: var(--sage); box-shadow: 0 0 14px rgba(143, 193, 155, 0.35); }
+  .arc-phase-pill.alert { border-color: var(--rose); color: var(--rose); box-shadow: 0 0 14px rgba(222, 120, 120, 0.4); }
+  .arc-layers { display: flex; gap: 4px; flex-wrap: wrap; }
+  .arc-layer-tag {
+    font-family: var(--cinzel); font-size: 9px; letter-spacing: 0.1em;
+    padding: 3px 7px; border-radius: 4px;
+    background: rgba(235, 229, 214, 0.08); color: var(--faint);
+    border: 1px solid rgba(235, 229, 214, 0.1);
+  }
+  .arc-layer-tag.on { color: var(--gold2); border-color: var(--gold); background: rgba(214, 189, 134, 0.18); }
+  .arc-controls {
+    display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* =====================================================================
+     2.35:1 CANVAS CUTSCENE PLAYER
+     ===================================================================== */
+  #cutscene {
+    position: fixed; inset: 0; z-index: 260;
+    background: #030407; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  #cutscene.hidden { display: none; }
+  .cine-frame {
+    position: relative; width: 100%; max-width: 960px;
+    aspect-ratio: 2.35 / 1; background: #05060b;
+    border-top: 1px solid rgba(214, 189, 134, 0.35);
+    border-bottom: 1px solid rgba(214, 189, 134, 0.35);
+    overflow: hidden; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+  }
+  @media (max-width: 640px) { .cine-frame { aspect-ratio: 16 / 10; } }
+  #cine-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .cine-tag { position: absolute; top: 14px; left: 18px; z-index: 2; font-family: var(--cinzel); font-size: 10px; letter-spacing: 0.32em; color: var(--gold2); }
+  .cine-sub-wrap {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+    padding: 26px 22px 16px;
+    background: linear-gradient(to top, rgba(3,4,7,0.92), rgba(3,4,7,0.5) 65%, transparent);
+    text-align: center;
+  }
+  .cine-sub { font-family: var(--serif); font-size: clamp(13.5px, 2.5vw, 17px); color: var(--ink); line-height: 1.75; min-height: 1.8em; }
+  .cine-controls { width: 100%; max-width: 960px; margin-top: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .cine-hint { font-size: 11px; color: var(--mute); }
+  .cine-skip { padding: 8px 16px; border-radius: 999px; font-size: 12px; border: 1px solid var(--rule-gold); color: var(--gold2); background: rgba(214, 189, 134, 0.1); }
+
+  /* =====================================================================
+     MODALS (RESULT, INSTRUMENTS/ARCHIVE, PNG REPORT CARD, RANKING)
+     ===================================================================== */
+  .modal {
+    position: fixed; inset: 0; z-index: 120;
+    background: rgba(4, 5, 9, 0.88); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: calc(16px + var(--safe-t)) 14px calc(16px + var(--safe-b));
+    overflow-y: auto;
+  }
+  .modal.hidden { display: none; }
+  .modal-box {
+    width: 100%; max-width: 560px; margin: auto;
+    background: var(--glass-strong); border: 1px solid var(--rule);
+    border-radius: var(--radius); padding: 26px 22px 20px;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.75);
+    animation: modalIn 0.32s ease;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .modal-head { text-align: center; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+  .modal-head h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(19px, 4.2vw, 25px); margin: 6px 0 4px; }
+  .modal-head p { font-size: 12px; color: var(--gold2); }
+  .modal-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .modal-btns.one { grid-template-columns: 1fr; }
+  .m-btn {
+    padding: 12px 10px; border-radius: 8px; font-size: 13px; letter-spacing: 0.06em;
+    border: 1px solid var(--rule); color: var(--ink2); background: rgba(255,255,255,0.03); transition: all 0.2s;
+  }
+  .m-btn:hover { border-color: var(--gold); color: var(--ink); }
+  .m-btn.primary { border-color: var(--gold); color: var(--gold2); background: rgba(214,189,134,0.18); }
+
+  /* Sequential Result Stars */
+  .res-stars { display: flex; justify-content: center; gap: 14px; margin: 16px 0 4px; font-size: 34px; color: rgba(235,229,214,0.14); }
+  .res-stars span { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s; transform: scale(0.7); }
+  .res-stars span.lit { color: var(--gold2); transform: scale(1.15); text-shadow: 0 0 20px rgba(245, 223, 159, 0.85); }
+
+  .res-rank-row { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 12px 0 16px; border-bottom: 1px solid var(--rule); }
+  .res-rank { font-family: var(--cinzel); font-size: 68px; line-height: 0.9; color: var(--gold2); }
+  .res-score-big { font-family: var(--cinzel); font-size: 28px; color: var(--ink); }
+  .res-score-big small { font-family: var(--sans); font-size: 13px; color: var(--mute); margin-left: 4px; }
+  .res-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--rule); margin-bottom: 12px; }
+  .res-stat { padding: 12px 6px; text-align: center; border-left: 1px solid var(--rule); }
+  .res-stat:first-child { border-left: none; }
+  .res-stat b { display: block; font-family: var(--cinzel); font-size: 19px; color: var(--ink); }
+  .res-stat span { font-size: 10.5px; color: var(--mute); }
+
+  /* Instrument Collection Grid */
+  .inst-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+  @media (max-width: 480px) { .inst-grid { grid-template-columns: 1fr; } }
+  .inst-card {
+    padding: 14px; border-radius: 10px; border: 1px solid var(--rule);
+    background: rgba(8, 10, 16, 0.72); display: flex; flex-direction: column; gap: 6px;
+  }
+  .inst-card.equipped { border-color: var(--gold2); background: rgba(214, 189, 134, 0.14); }
+  .inst-card b { font-family: var(--serif); font-size: 15px; color: var(--ink); }
+  .inst-card p { font-size: 11.5px; color: var(--mute); line-height: 1.5; flex: 1; }
+  .inst-actions { display: flex; gap: 6px; margin-top: 4px; }
+  .inst-btn {
+    flex: 1; padding: 7px 8px; border-radius: 6px; font-size: 11.5px;
+    border: 1px solid var(--rule-gold); color: var(--gold2); text-align: center;
+  }
+  .inst-btn.solid { background: linear-gradient(135deg, #f5df9f, #c8a45c); color: #080a10; font-weight: 600; border: none; }
+
+  /* Report Card */
+  .name-field { display: block; margin: 12px 0; }
+  .name-field span { display: block; font-size: 11px; color: var(--mute); margin-bottom: 5px; }
+  .name-field input {
+    width: 100%; padding: 10px 12px; border-radius: 8px;
+    background: #07090f; border: 1px solid var(--rule); color: var(--ink); font: inherit; font-size: 15px; outline: none;
+  }
+  .name-field input:focus { border-color: var(--gold); }
+  .card-preview { background: #05060a; border: 1px solid var(--rule); border-radius: 8px; padding: 8px; text-align: center; }
+  .card-preview img { display: block; max-width: 100%; max-height: 48dvh; margin: 0 auto; border-radius: 4px; }
+
+  /* =====================================================================
+     HALL OF RESONANCE — LIVE RANKING & SCHOOL PICKER
+     ===================================================================== */
+  .hall-ticker {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: linear-gradient(135deg, rgba(28, 23, 15, 0.82), rgba(12, 15, 24, 0.86));
+    border: 1px solid var(--rule-gold); border-radius: 999px;
+    padding: 8px 16px; margin: 0 auto 14px; max-width: 680px;
+    cursor: pointer; backdrop-filter: blur(10px);
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .hall-ticker:hover { transform: translateY(-1px); border-color: var(--gold2); box-shadow: 0 6px 22px rgba(214, 189, 134, 0.18); }
+  .ticker-left { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12.5px; color: var(--ink); }
+  .ticker-left b { color: var(--gold2); font-family: var(--serif); font-weight: 500; }
+  .ticker-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank-badge {
+    display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+    font-family: var(--cinzel); font-size: 9.5px; letter-spacing: 0.14em;
+    padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule);
+    background: rgba(6, 8, 14, 0.8); color: var(--mute);
+  }
+  .rank-badge.live { border-color: rgba(143, 193, 155, 0.55); color: var(--sage); }
+  .rank-badge.live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sage); box-shadow: 0 0 8px var(--sage); }
+  .rank-badge.local { border-color: rgba(214, 189, 134, 0.4); color: var(--gold); }
+  .rank-badge.local::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+
+  .rank-modal-box { max-width: 640px; }
+  .rank-tabs {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px; margin: 14px 0 12px;
+  }
+  .rank-tabs button {
+    padding: 9px 6px; border-radius: 8px; font-size: 12px; color: var(--mute);
+    border: 1px solid var(--rule); background: rgba(7, 9, 15, 0.7); transition: all 0.2s;
+  }
+  .rank-tabs button.on {
+    color: var(--gold2); border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(214, 189, 134, 0.24), rgba(214, 189, 134, 0.08));
+  }
+  .rank-list {
+    max-height: 46dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+    padding-right: 4px;
+  }
+  .rank-row {
+    display: grid; grid-template-columns: 38px minmax(0, 1fr) auto;
+    align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px;
+    background: rgba(8, 10, 16, 0.72); border: 1px solid rgba(235, 229, 214, 0.09);
+  }
+  .rank-row.top1 { border-color: rgba(245, 223, 159, 0.65); background: linear-gradient(135deg, rgba(245, 223, 159, 0.14), rgba(10, 13, 22, 0.86)); }
+  .rank-row.top2 { border-color: rgba(210, 216, 226, 0.45); background: linear-gradient(135deg, rgba(210, 216, 226, 0.09), rgba(10, 13, 22, 0.84)); }
+  .rank-row.top3 { border-color: rgba(205, 148, 102, 0.45); background: linear-gradient(135deg, rgba(205, 148, 102, 0.09), rgba(10, 13, 22, 0.84)); }
+  .rank-row.me { box-shadow: inset 0 0 0 1.5px var(--gold2), 0 0 14px rgba(245, 223, 159, 0.18); }
+  .rk-pos { font-family: var(--cinzel); font-size: 16px; text-align: center; color: var(--mute); }
+  .rank-row.top1 .rk-pos { color: var(--gold2); font-size: 18px; }
+  .rk-main { min-width: 0; }
+  .rk-name-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rk-group {
+    font-size: 10px; padding: 1px 6px; border-radius: 4px;
+    background: rgba(214, 189, 134, 0.16); color: var(--gold2);
+  }
+  .rk-name { font-family: var(--serif); font-size: 14px; color: var(--ink); }
+  .rk-me-tag { font-size: 9.5px; color: #080a10; background: var(--gold2); padding: 1px 5px; border-radius: 4px; font-weight: 600; }
+  .rk-sub { font-size: 11px; color: var(--mute); margin-top: 2px; }
+  .rk-score { text-align: right; }
+  .rk-score b { display: block; font-family: var(--cinzel); font-size: 17px; color: var(--gold2); }
+  .rk-score span { font-size: 10px; color: var(--mute); }
+  .rank-empty { text-align: center; padding: 34px 12px; color: var(--mute); font-size: 13px; line-height: 1.7; }
+
+  /* Result Modal Registration Box */
+  .reg-box {
+    margin: 12px 0 4px; padding: 13px 14px; border-radius: 10px;
+    background: rgba(214, 189, 134, 0.08); border: 1px solid var(--rule-gold);
+  }
+  .reg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+  .reg-head b { font-family: var(--serif); font-size: 13.5px; color: var(--gold2); font-weight: 400; }
+  .reg-inputs { display: grid; grid-template-columns: 0.72fr 1.28fr auto; gap: 6px; }
+  @media (max-width: 480px) { .reg-inputs { grid-template-columns: 1fr 1fr; } .reg-inputs button { grid-column: 1 / -1; } }
+  .reg-inputs input {
+    width: 100%; padding: 9px 10px; border-radius: 7px; font: inherit; font-size: 13px;
+    background: #07090f; border: 1px solid var(--rule); color: var(--ink); outline: none;
+  }
+  .reg-inputs input:focus { border-color: var(--gold); }
+  .reg-submit {
+    padding: 9px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    background: linear-gradient(135deg, #f5df9f, #c8a45c); color: #080a10; transition: transform 0.15s;
+  }
+  .reg-submit:hover:not(:disabled) { transform: translateY(-1px); }
+  .reg-status { font-size: 11.5px; color: var(--sage); margin-top: 7px; min-height: 16px; }
+
+  .school-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; margin: 14px 0 4px; border-radius: 10px;
+    background: linear-gradient(135deg, rgba(214, 189, 134, 0.14), rgba(10, 13, 22, 0.85));
+    border: 1px solid var(--rule-gold);
+  }
+  .school-bar.hidden { display: none; }
+  .school-bar-name {
+    font-family: var(--serif); font-size: 14.5px; color: var(--gold2);
+    display: flex; align-items: center; gap: 7px; min-width: 0;
+  }
+  .school-bar-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .school-change-btn {
+    padding: 5px 11px; border-radius: 999px; font-size: 11px;
+    border: 1px solid var(--rule-gold); color: var(--ink2);
+    background: rgba(6, 8, 14, 0.72); white-space: nowrap; transition: all 0.2s;
+  }
+  .school-change-btn:hover { border-color: var(--gold2); color: var(--gold2); }
+
+  .school-picker { margin: 14px 0 8px; }
+  .school-picker.hidden { display: none; }
+  .school-guide {
+    font-size: 12.5px; color: var(--ink2); text-align: center;
+    line-height: 1.65; margin-bottom: 12px;
+  }
+  .school-search-wrap { position: relative; margin-bottom: 10px; }
+  .school-search-wrap input {
+    width: 100%; padding: 11px 14px; border-radius: 9px;
+    background: #07090f; border: 1px solid var(--rule-gold);
+    color: var(--ink); font: inherit; font-size: 14px; outline: none;
+  }
+  .school-search-wrap input:focus { border-color: var(--gold2); box-shadow: 0 0 14px rgba(214, 189, 134, 0.18); }
+  .school-add-btn {
+    width: 100%; padding: 11px 14px; margin-bottom: 10px; border-radius: 9px;
+    background: linear-gradient(135deg, rgba(245, 223, 159, 0.22), rgba(200, 164, 92, 0.12));
+    border: 1px dashed var(--gold2); color: var(--gold2);
+    font-family: var(--serif); font-size: 13.5px; text-align: center; transition: all 0.2s;
+  }
+  .school-add-btn:hover { background: rgba(245, 223, 159, 0.28); color: var(--ink); }
+  .school-add-btn.hidden { display: none; }
+  .school-chips-label { font-size: 10.5px; letter-spacing: 0.14em; color: var(--mute); margin: 6px 0 8px; }
+  .school-chips { display: flex; flex-wrap: wrap; gap: 7px; max-height: 30dvh; overflow-y: auto; }
+  .school-chip {
+    padding: 8px 12px; border-radius: 999px; font-size: 12.5px;
+    background: rgba(8, 10, 16, 0.8); border: 1px solid var(--rule);
+    color: var(--ink); display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.18s;
+  }
+  .school-chip:hover { border-color: var(--gold2); color: var(--gold2); transform: translateY(-1px); }
+  .school-chip small { font-size: 10.5px; color: var(--mute); }
+
+  .reg-school-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; margin-bottom: 8px; border-radius: 7px;
+    background: rgba(6, 8, 14, 0.72); border: 1px solid var(--rule);
+    font-size: 12px; color: var(--ink2);
+  }
+  .reg-school-row b { color: var(--gold2); font-family: var(--serif); font-weight: 400; }
+
+  /* Toast & Level Up Banner */
+  #toast {
+    position: fixed; left: 50%; bottom: calc(24px + var(--safe-b));
+    transform: translateX(-50%) translateY(12px);
+    background: rgba(12, 15, 24, 0.96); border-top: 1.5px solid var(--gold);
+    color: var(--ink); padding: 10px 20px; border-radius: 8px;
+    font-size: 13px; opacity: 0; pointer-events: none;
+    transition: opacity 0.28s, transform 0.28s; z-index: 290;
+    max-width: calc(100% - 32px); text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  #levelup-banner {
+    position: fixed; top: calc(64px + var(--safe-t)); left: 50%;
+    transform: translateX(-50%) translateY(-20px) scale(0.92);
+    z-index: 295; pointer-events: none; opacity: 0;
+    background: linear-gradient(135deg, rgba(24, 20, 14, 0.96), rgba(14, 18, 28, 0.96));
+    border: 1px solid var(--gold2); border-radius: 999px;
+    padding: 12px 26px; text-align: center;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.7), 0 0 28px rgba(245, 223, 159, 0.35);
+    transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  #levelup-banner.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<canvas id="fx-canvas"></canvas>
+
+<!-- ===================== CINEMATIC OPENING ===================== -->
+<div id="opening">
+  <canvas id="opening-canvas"></canvas>
+  <div class="cinema-bar top"></div>
+  <div class="cinema-bar bot"></div>
+
+  <div class="op-layer" id="op-credit-layer">
+    <div class="op-credit-eyebrow">THE SECOND PROJECT BY</div>
+    <div class="op-credit-name gold-shimmer">Y. YEOJUN</div>
+    <div class="op-rule"></div>
+    <div class="op-credit-sub">PODIUM에 이은 두 번째 음악 교육 프로젝트 · Music Education</div>
+  </div>
+
+  <div class="op-layer" id="op-title-layer">
+    <div class="eyebrow" style="margin-bottom:8px">Acoustic Ear-Training Academy</div>
+    <div class="op-main-title gold-shimmer">RESONANCE</div>
+    <div class="op-rule"></div>
+    <div class="op-main-sub">레조넌스 : 사라진 소리의 조율사</div>
+  </div>
+
+  <button class="op-skip" id="btn-skip-opening">SKIP ▸</button>
+</div>
+
+<!-- ===================== 2.35:1 CUTSCENE PLAYER ===================== -->
+<div id="cutscene" class="hidden" role="dialog" aria-modal="true">
+  <div class="cine-frame">
+    <canvas id="cine-canvas"></canvas>
+    <div class="cine-tag" id="cine-tag">ACT I · PROLOGUE</div>
+    <div class="cine-sub-wrap"><div class="cine-sub" id="cine-sub"></div></div>
+  </div>
+  <div class="cine-controls">
+    <span class="cine-hint">화면을 터치하면 다음 대사로 넘어갑니다</span>
+    <button class="cine-skip" id="btn-cine-skip">컷신 건너뛰기 ▸</button>
+  </div>
+</div>
+
+<div id="app">
+  <!-- ===================== HOME SCREEN ===================== -->
+  <section id="screen-home" class="screen active">
+    <div class="home-util">
+      <div class="util-group">
+        <button class="util-btn" id="btn-ranking">🏆 명예의 전당</button>
+        <button class="util-btn" id="btn-instruments">🎹 음색 컬렉션</button>
+        <button class="util-btn" id="btn-replay-opening">오프닝 다시보기</button>
+      </div>
+      <div class="util-group">
+        <button class="util-btn" id="btn-bgm">BGM ON</button>
+      </div>
+    </div>
+
+    <div class="home-inner">
+      <header class="home-head">
+        <div class="eyebrow">The Second Project by Y. Yeojun</div>
+        <h1 class="gold-shimmer">RESONANCE</h1>
+        <div class="ko-sub">레조넌스 : 사라진 소리의 조율사</div>
+      </header>
+
+      <!-- Live 1st Place Maestro Ticker -->
+      <div class="hall-ticker" id="hall-ticker" role="button" tabindex="0" title="명예의 전당 열기">
+        <div class="ticker-left">
+          <span>👑</span>
+          <span class="ticker-text" id="ticker-text">명예의 전당 1위 기록을 불러오는 중…</span>
+        </div>
+        <span class="rank-badge local" id="home-rank-badge">LOCAL · 기기 내 랭킹</span>
+      </div>
+
+      <!-- Tuner Profile Bar -->
+      <div class="profile-bar">
+        <div class="prof-lv">
+          <div class="prof-top">
+            <span class="lv-badge" id="prof-lv">Lv.1</span>
+            <span class="prof-title" id="prof-title">견습 조율사</span>
+            <span class="exp-text num" id="prof-exp-text">0 / 100 EXP</span>
+          </div>
+          <div class="exp-track"><div class="exp-fill" id="prof-exp-fill"></div></div>
+        </div>
+        <div class="prof-stat">
+          <span>STARDUST</span>
+          <b class="num" id="prof-stardust">★ 0</b>
+        </div>
+        <button class="prof-inst-btn" id="btn-prof-inst">음색: 그랜드 피아노</button>
+      </div>
+
+      <!-- 3 Real-Time Quests -->
+      <div class="quest-grid" id="quest-grid"></div>
+
+      <!-- Navigation Tabs -->
+      <nav class="tabs" role="tablist">
+        <button class="on" data-tab="arcade" role="tab">🎮 아케이드 3종</button>
+        <button data-tab="story" role="tab">스토리 커리큘럼 (12단계)</button>
+        <button data-tab="rush" role="tab">⚡ ENDLESS RUSH</button>
+      </nav>
+
+      <!-- Arcade 3-Mode Tab -->
+      <div class="tab-pane" id="pane-arcade">
+        <div class="bar-row">
+          <span class="eyebrow">Real-Time Ear-Training Arcade · 3 Core Modes</span>
+          <span style="font-size:11.5px;color:var(--mute)">키보드 A~K · W,E,T,Y,U / Space 지원</span>
+        </div>
+        <div class="arcade-grid">
+          <div class="arc-card">
+            <span class="arc-badge">MODE 01 · RHYTHM JAM</span>
+            <h3>🎵 비트 잼 : 콜 앤 리스폰스</h3>
+            <p>로파이·오케스트라 비트 위에서 2마디를 듣고 2마디에 똑같이 받아치세요! 콤보가 쌓이면 베이스·화음·현악기가 하나씩 합류합니다.</p>
+            <div class="arc-foot">
+              <span class="num" id="best-jam">최고 0점</span>
+              <button class="arc-play-btn" id="btn-play-jam">합주 시작 →</button>
+            </div>
+          </div>
+
+          <div class="arc-card">
+            <span class="arc-badge">MODE 02 · ACTION DEFENSE</span>
+            <h3>☄️ 음파 디펜스 : 코어 수호전</h3>
+            <p>사방에서 코어로 날아오는 음표 혜성의 소리를 듣고, 부딪히기 전에 맞는 건반을 눌러 황금 음파 레이저로 격추하세요!</p>
+            <div class="arc-foot">
+              <span class="num" id="best-defense">최고 0점</span>
+              <button class="arc-play-btn" id="btn-play-defense">방어 시작 →</button>
+            </div>
+          </div>
+
+          <div class="arc-card">
+            <span class="arc-badge">MODE 03 · SOUND RESTORE</span>
+            <h3>✨ 명곡 복원 : 틀린 음 찾기</h3>
+            <p>흘러가는 명곡 속에 숨은 붉은 '오염 음표'가 들리는 순간, 슬로우 타임 안에서 올바른 건반을 눌러 명곡을 실시간 복원하세요!</p>
+            <div class="arc-song-row" id="restore-song-row">
+              <button type="button" class="arc-song-pill on" data-song="twinkle">작은 별</button>
+              <button type="button" class="arc-song-pill" data-song="ode">환희의 송가</button>
+              <button type="button" class="arc-song-pill" data-song="canon">캐논</button>
+            </div>
+            <div class="arc-foot">
+              <span class="num" id="best-restore">최고 0점</span>
+              <button class="arc-play-btn" id="btn-play-restore">복원 시작 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Story Curriculum Tab -->
+      <div class="tab-pane hidden" id="pane-story">
+        <div class="bar-row">
+          <div class="mode-pill" id="heart-mode-pill">
+            <button type="button" class="on" data-hmode="challenge">실전 (하트 3 · 타이머)</button>
+            <button type="button" data-hmode="practice">연습 (무제한)</button>
+          </div>
+          <span class="num" style="font-size:12px;color:var(--gold2)" id="total-stars-label">★ 0 / 36</span>
+        </div>
+        <div id="curriculum-container"></div>
+      </div>
+
+      <!-- Endless Rush Tab -->
+      <div class="tab-pane hidden" id="pane-rush">
+        <div class="rush-card">
+          <div class="eyebrow">60-Second Arcade Survival</div>
+          <h2 class="gold-shimmer">ENDLESS RUSH</h2>
+          <p>60초 동안 단음·음정·화음·선율이 콤보에 따라 점점 빨라지며 출제됩니다.<br>정답을 맞히면 <b style="color:var(--sage)">+3초</b> 연장, 틀리면 <b style="color:var(--rose)">-3초</b> 감소! 10콤보 이상 달성 시 <b>OVERDRIVE ×3</b> 배율이 터집니다.</p>
+          <div class="rush-best-box">
+            <span>PERSONAL BEST</span>
+            <b class="num" id="rush-best">0</b>
+          </div><br>
+          <button class="primary-btn" id="btn-start-rush">⚡ 60초 타임어택 시작 →</button>
+        </div>
+      </div>
+
+      <footer class="home-foot">Produced by Y. Yeojun · Music Education</footer>
+      <p class="visits" id="visits">총 누적 <b>-</b><span>·</span>월 누적 <b>-</b></p>
+    </div>
+  </section>
+
+  <!-- ===================== STORY / RUSH PLAY SCREEN ===================== -->
+  <section id="screen-play" class="screen">
+    <div class="play-wrap">
+      <div class="play-top">
+        <button class="back-btn" id="btn-home">← 홈으로</button>
+        <div class="play-title-box">
+          <div class="eyebrow" id="play-eyebrow">ACT I · STAGE 1</div>
+          <h2 id="play-title">도·미·솔의 등대</h2>
+        </div>
+        <div class="play-lives" id="play-lives"></div>
+      </div>
+
+      <div class="hud-row">
+        <div class="hud-item"><span>SCORE</span><b class="num" id="hud-score">0</b></div>
+        <div class="hud-item"><span>COMBO</span><b class="num" id="hud-combo">0</b></div>
+        <div class="hud-item"><span id="hud-q-label">STAGE</span><b class="num" id="hud-progress">1 / 6</b></div>
+        <div class="hud-item"><span>TIME</span><b class="num" id="hud-timer">12.0s</b></div>
+      </div>
+      <div class="tension-track"><div class="tension-fill" id="tension-fill"></div></div>
+
+      <div class="stage-card" id="stage-card">
+        <div class="float-pop" id="float-pop">+150 PERFECT</div>
+        <div class="prompt-label" id="prompt-label">울려 퍼지는 음을 듣고 건반을 눌러 보세요</div>
+        <div class="stage-visual-row">
+          <canvas id="orb-canvas" width="152" height="152"></canvas>
+          <div class="staff-box" id="staff-box"></div>
+        </div>
+        <div class="motif-bar" id="motif-bar"></div>
+        <div class="skills-row">
+          <button class="skill-btn replay-main" id="btn-replay">🔊 다시 듣기 (Space)</button>
+          <button class="skill-btn" id="sk-ref">기준음 C4 <b id="sk-ref-n">3</b></button>
+          <button class="skill-btn" id="sk-slow">느리게 분해 <b id="sk-slow-n">2</b></button>
+          <button class="skill-btn" id="sk-filter">50:50 필터 <b id="sk-filter-n">1</b></button>
+          <button class="skill-btn" id="btn-clear-motif" style="display:none">입력 지우기</button>
+        </div>
+        <div class="tip-bar" id="tip-bar"></div>
+      </div>
+
+      <div class="answer-area" id="answer-area"></div>
+    </div>
+  </section>
+
+  <!-- ===================== 3-MODE ARCADE PLAY SCREEN ===================== -->
+  <section id="screen-arcade" class="screen">
+    <div class="play-wrap">
+      <div class="play-top">
+        <button class="back-btn" id="btn-arc-home">← 홈으로</button>
+        <div class="play-title-box">
+          <div class="eyebrow" id="arc-eyebrow">ARCADE MODE</div>
+          <h2 id="arc-title">🎵 비트 잼 : 콜 앤 리스폰스</h2>
+        </div>
+        <div class="play-lives" id="arc-lives"></div>
+      </div>
+
+      <div class="hud-row">
+        <div class="hud-item"><span>SCORE</span><b class="num" id="arc-score">0</b></div>
+        <div class="hud-item"><span>COMBO</span><b class="num" id="arc-combo">0</b></div>
+        <div class="hud-item"><span id="arc-prog-label">ROUND</span><b class="num" id="arc-prog">1 / 8</b></div>
+        <div class="hud-item"><span id="arc-extra-label">BPM</span><b class="num" id="arc-extra">96</b></div>
+      </div>
+
+      <div class="arc-stage-box" id="arc-stage-box">
+        <canvas id="arcade-canvas"></canvas>
+        <div class="arc-status-bar">
+          <span class="arc-phase-pill" id="arc-phase-pill">준비 중…</span>
+          <div class="arc-layers" id="arc-layers"></div>
+        </div>
+        <div class="float-pop" id="arc-float-pop">+150 PERFECT</div>
+      </div>
+
+      <div class="arc-controls">
+        <button class="skill-btn replay-main" id="btn-arc-ping">🔊 현재 음 다시 듣기 (Space)</button>
+        <button class="skill-btn" id="btn-arc-c4">기준음 도(C4) 울리기</button>
+        <span style="font-size:12px;color:var(--gold2)" id="arc-tip">소리에 집중하고 건반을 눌러 보세요!</span>
+      </div>
+
+      <div class="answer-area" id="arc-piano-area"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== RESULT MODAL ===================== -->
+<div class="modal hidden" id="modal-result" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="eyebrow" id="res-eyebrow">STAGE COMPLETE</div>
+      <h2 id="res-title">도·미·솔의 등대</h2>
+      <p id="res-sub">+85 EXP · +20 별빛 조각 획득</p>
+    </div>
+    <div class="res-stars" id="res-stars"><span>★</span><span>★</span><span>★</span></div>
+    <div class="res-rank-row">
+      <div class="res-rank" id="res-rank">S</div>
+      <div>
+        <div class="res-score-big num" id="res-score">0<small>점</small></div>
+        <div style="font-size:12px;color:var(--mute);margin-top:3px" id="res-note">완벽한 공명이었습니다.</div>
+      </div>
+    </div>
+    <div class="res-stats">
+      <div class="res-stat"><b class="num" id="res-acc">0%</b><span>정확도</span></div>
+      <div class="res-stat"><b class="num" id="res-combo">0</b><span>최대 콤보</span></div>
+      <div class="res-stat"><b class="num" id="res-perf">0</b><span>PERFECT</span></div>
+    </div>
+
+    <!-- Hall of Resonance Registration -->
+    <div class="reg-box" id="res-reg-box">
+      <div class="reg-head">
+        <b>🏆 명예의 전당 기록 등록</b>
+        <span class="rank-badge local" id="res-rank-badge">LOCAL · 기기 내 랭킹</span>
+      </div>
+      <div class="reg-school-row">
+        <span id="reg-school-label">학교: <b>미선택</b></span>
+        <button type="button" class="school-change-btn" id="btn-reg-pick-school">학교 선택 / 변경</button>
+      </div>
+      <div class="reg-inputs">
+        <input type="text" id="reg-group" maxlength="10" placeholder="학반/소속 (예: 2-1)">
+        <input type="text" id="reg-name" maxlength="10" placeholder="이름 · 닉네임 (최대 10자)">
+        <button class="reg-submit" id="btn-reg-submit">기록 등록</button>
+      </div>
+      <div class="reg-status" id="reg-status"></div>
+    </div>
+
+    <div class="modal-btns">
+      <button class="m-btn primary" id="res-next">다음 단계 / 한 판만 더!</button>
+      <button class="m-btn" id="res-card">🎫 PNG 리포트 카드</button>
+    </div>
+    <div class="modal-btns" style="margin-top:8px">
+      <button class="m-btn" id="res-retry">다시 도전</button>
+      <button class="m-btn" id="res-home">홈으로</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== INSTRUMENT COLLECTION MODAL ===================== -->
+<div class="modal hidden" id="modal-instruments" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="eyebrow">Acoustic Timbre Collection</div>
+      <h2>조율사 음색 컬렉션</h2>
+      <p>별빛 조각(★)으로 새로운 악기 음색을 해금하고 연주해 보세요</p>
+    </div>
+    <div class="inst-grid" id="inst-grid"></div>
+    <div class="modal-btns one">
+      <button class="m-btn" id="inst-close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PNG REPORT CARD MODAL ===================== -->
+<div class="modal hidden" id="modal-card" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="eyebrow">Arcadia Concert Ticket</div>
+      <h2>조율 리포트 카드</h2>
+    </div>
+    <label class="name-field">
+      <span>조율사 이름 · 학번 (선택)</span>
+      <input type="text" id="card-name" maxlength="20" placeholder="비워 두면 TUNER로 표기돼요">
+    </label>
+    <div class="card-preview"><img id="card-img" alt="리포트 카드 미리보기"></div>
+    <div class="modal-btns">
+      <button class="m-btn" id="card-close">닫기</button>
+      <button class="m-btn primary" id="card-save">PNG 이미지 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== HALL OF RESONANCE MODAL ===================== -->
+<div class="modal hidden" id="modal-ranking" role="dialog" aria-modal="true">
+  <div class="modal-box rank-modal-box">
+    <div class="modal-head">
+      <div class="eyebrow">Hall of Resonance</div>
+      <h2>🏆 명예의 전당</h2>
+      <div style="margin-top:8px"><span class="rank-badge local" id="modal-rank-badge">LOCAL · 기기 내 랭킹</span></div>
+    </div>
+
+    <div class="school-bar hidden" id="rank-school-bar">
+      <div class="school-bar-name"><span>🏫</span><span id="rank-school-name">학교 미선택</span></div>
+      <button type="button" class="school-change-btn" id="btn-change-school">학교 변경</button>
+    </div>
+
+    <div class="school-picker" id="school-picker">
+      <p class="school-guide">우리 학교를 검색하거나 새로 추가해 학교별 랭킹을 확인하세요.</p>
+      <div class="school-search-wrap">
+        <input type="text" id="school-search-input" maxlength="20" autocomplete="off" placeholder="학교 이름 검색 (예: 모종중학교, ㅇㅅㄱ)">
+      </div>
+      <button type="button" class="school-add-btn hidden" id="btn-add-school"></button>
+      <div class="school-chips-label" id="school-chips-label">등록된 학교</div>
+      <div class="school-chips" id="school-chips"></div>
+    </div>
+
+    <div id="rank-board-wrap" class="hidden">
+      <div class="rank-tabs" id="rank-tabs" role="tablist">
+        <button class="on" data-rtab="rush" role="tab">⚡ ENDLESS RUSH</button>
+        <button data-rtab="story" role="tab">★ 스토리 마스터</button>
+        <button data-rtab="class" role="tab">🏫 학반 대항전</button>
+      </div>
+      <div class="rank-list" id="rank-list"></div>
+    </div>
+
+    <div class="modal-btns one">
+      <button class="m-btn" id="rank-close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div id="levelup-banner"><span class="eyebrow" style="display:block;font-size:9px">LEVEL UP</span><b class="gold-shimmer" id="levelup-text" style="font-family:var(--serif);font-size:16px">Lv.2 달성!</b></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   [외부 배포(GitHub Pages 등)용 Firebase 설정]
+   ===================================================================== */
+const USER_FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+/* =====================================================================
+   1. UTILITIES & SAFE STORAGE
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+const Store = {
+  get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, String(v)); } catch {} },
+  getJSON(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  setJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+let toastTimer = 0;
+function toast(msg, ms = 2200) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+const CHOSEONG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function getChoseong(str) {
+  return [...String(str || '')].map(ch => {
+    const code = ch.charCodeAt(0) - 0xAC00;
+    if (code >= 0 && code <= 11171) return CHOSEONG[Math.floor(code / 588)];
+    return ch.toLowerCase();
+  }).join('');
+}
+
+const BAD_WORDS = ['시발','씨발','병신','개새끼','존나','미친놈','fuck','shit','bitch','asshole'];
+
+/* =====================================================================
+   2. CUMULATIVE & MONTHLY VISIT COUNTER
+   ===================================================================== */
+const VisitCounter = {
+  ym() {
+    try {
+      const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit' }).formatToParts(new Date());
+      return `${p.find(x => x.type === 'year').value}-${p.find(x => x.type === 'month').value}`;
+    } catch { return new Date().toISOString().slice(0, 7); }
+  },
+  isFirstInSession() {
+    try {
+      const k = 'res3_visited_' + this.ym();
+      if (sessionStorage.getItem(k)) return false;
+      sessionStorage.setItem(k, '1');
+      return true;
+    } catch { return true; }
+  },
+  render(total, month) {
+    const el = $('#visits'); if (!el) return;
+    const fmt = n => Number.isFinite(n) && n >= 0 ? n.toLocaleString('ko-KR') : '-';
+    el.innerHTML = `총 누적 <b>${fmt(total)}</b><span>·</span>월 누적 <b>${fmt(month)}</b>`;
+  },
+  async initFirebase(db, appId, hit, fsMod) {
+    const { doc, setDoc, getDoc, increment } = fsMod;
+    const ym = this.ym();
+    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'stats', 'visits');
+    try {
+      if (hit) {
+        await setDoc(ref, { total: increment(1), [ym]: increment(1) }, { merge: true });
+      }
+      const snap = await getDoc(ref);
+      const data = snap.exists() ? snap.data() : {};
+      this.render(Number(data.total || 0), Number(data[ym] || 0));
+    } catch {
+      this.initAbacus(hit);
+    }
+  },
+  async initAbacus(hit) {
+    const ym = this.ym(), op = hit ? 'hit' : 'get';
+    const ns = 'yeojuuuun-resonance';
+    const fetchNum = async url => {
+      try {
+        const r = await fetch(url, { cache: 'no-store' });
+        if (r.status === 404) return 0;
+        if (!r.ok) return null;
+        const j = await r.json();
+        return Number(j?.value ?? j?.count ?? null);
+      } catch { return null; }
+    };
+    const [t, m] = await Promise.all([
+      fetchNum(`https://abacus.jasoncameron.dev/${op}/${ns}/total`),
+      fetchNum(`https://abacus.jasoncameron.dev/${op}/${ns}/month-${ym}`)
+    ]);
+    this.render(t, m);
+  }
+};
+
+/* =====================================================================
+   3. MUSICAL DATA — 4 ACTS × 12 STAGES, NOTES, INTERVALS, CHORDS
+   ===================================================================== */
+const ALL_NOTES = [
+  { midi: 60, name: '도', key: 'A', black: false },
+  { midi: 61, name: '도♯', key: 'W', black: true, left: 9.2 },
+  { midi: 62, name: '레', key: 'S', black: false },
+  { midi: 63, name: '레♯', key: 'E', black: true, left: 21.8 },
+  { midi: 64, name: '미', key: 'D', black: false },
+  { midi: 65, name: '파', key: 'F', black: false },
+  { midi: 66, name: '파♯', key: 'T', black: true, left: 46.8 },
+  { midi: 67, name: '솔', key: 'G', black: false },
+  { midi: 68, name: '솔♯', key: 'Y', black: true, left: 59.4 },
+  { midi: 69, name: '라', key: 'H', black: false },
+  { midi: 70, name: '라♯', key: 'U', black: true, left: 72.0 },
+  { midi: 71, name: '시', key: 'J', black: false },
+  { midi: 72, name: '높은 도', key: 'K', black: false }
+];
+const WHITE_KEYS = ALL_NOTES.filter(n => !n.black);
+const BLACK_KEYS = ALL_NOTES.filter(n => n.black);
+const noteName = midi => ALL_NOTES.find(n => n.midi === midi)?.name || '도';
+
+const INTERVALS = {
+  m2: { name: '단2도', en: 'Minor 2nd', semi: 1, tip: '조스(Jaws) 테마처럼 바로 옆 반음의 긴장감' },
+  M2: { name: '장2도', en: 'Major 2nd', semi: 2, tip: '학교종이 땡땡땡 첫 두 음처럼 한 칸 올라가는 온음' },
+  m3: { name: '단3도', en: 'Minor 3rd', semi: 3, tip: '그린슬리브스처럼 차분하고 애잔한 3도' },
+  M3: { name: '장3도', en: 'Major 3rd', semi: 4, tip: '봄나들이처럼 밝고 따뜻한 3도' },
+  P4: { name: '완전4도', en: 'Perfect 4th', semi: 5, tip: '애국가 첫 두 음(동해물과)처럼 씩씩한 4도' },
+  P5: { name: '완전5도', en: 'Perfect 5th', semi: 7, tip: '작은 별(도-솔)처럼 넓고 맑게 울리는 5도' },
+  M6: { name: '장6도', en: 'Major 6th', semi: 9, tip: '과수원길처럼 시원하게 도약하는 6도' },
+  P8: { name: '완전8도', en: 'Octave', semi: 12, tip: '오버 더 레인보우처럼 한 옥타브 위 같은 이름의 음' }
+};
+
+const CHORDS = {
+  maj:  { name: '장3화음', en: 'Major Triad', offsets: [0, 4, 7], tip: '밝고 안정적이며 햇살처럼 맑은 화음' },
+  min:  { name: '단3화음', en: 'Minor Triad', offsets: [0, 3, 7], tip: '가운데 음이 반음 낮아 서정적이고 깊은 화음' },
+  dim:  { name: '감3화음', en: 'Diminished', offsets: [0, 3, 6], tip: '좁고 팽팽하게 뭉쳐 긴장감을 주는 화음' },
+  aug:  { name: '증3화음', en: 'Augmented', offsets: [0, 4, 8], tip: '몽환적이고 신비롭게 공중에 떠 있는 화음' },
+  maj7: { name: '장7화음', en: 'Major 7th', offsets: [0, 4, 7, 11], tip: '도시의 야경처럼 세련되고 투명하게 퍼지는 7화음' },
+  min7: { name: '단7화음', en: 'Minor 7th', offsets: [0, 3, 7, 10], tip: '비 오는 카페처럼 부드럽고 감성적인 7화음' },
+  dom7: { name: '딸림7화음', en: 'Dominant 7th', offsets: [0, 4, 7, 10], tip: '으뜸화음으로 해결되고 싶어 하는 역동적인 7화음' }
+};
+
+const ACTS = [
+  {
+    id: 1, no: 'ACT I', title: '침묵의 항구와 첫 숨결', sub: '단음 청음 · 3음에서 12반음까지', scene: 'rain',
+    intro: [
+      '모든 소리가 안개 속에 잠긴 도시, 아르카디아.',
+      '당신은 낡은 조율사의 공방에서 잠들어 있던 첫 번째 공명석을 깨웠습니다.',
+      '기준음 도(C4)를 등대 삼아 흩어진 12개의 음을 하나씩 되찾아 주세요.'
+    ]
+  },
+  {
+    id: 2, no: 'ACT II', title: '별빛 사이의 거리', sub: '음정 청음 · 완전음정과 장·단음정', scene: 'stars',
+    intro: [
+      '항구의 종탑에 불이 켜지자, 밤하늘의 두 별이 서로를 부르기 시작했습니다.',
+      '두 음이 이루는 높낮이의 간격, 음정(Interval)을 읽어내야 합니다.',
+      '가까운 2도부터 한 옥타브의 도약까지 정확한 거리를 조율하세요.'
+    ]
+  },
+  {
+    id: 3, no: 'ACT III', title: '스테인드글라스의 화음', sub: '화음 청음 · 3화음과 재즈 7화음', scene: 'glass',
+    intro: [
+      '대성당의 거대한 파이프 오르간이 수백 년 만에 숨을 들이마십니다.',
+      '세 개, 네 개의 음이 동시에 겹치며 만들어내는 빛깔을 구분할 차례입니다.',
+      '밝음과 어둠, 긴장과 신비의 화음을 귀로 그려내세요.'
+    ]
+  },
+  {
+    id: 4, no: 'ACT IV', title: '아르카디아의 대합주', sub: '선율 기억과 마스터 종합 시련', scene: 'finale',
+    intro: [
+      '이제 도시의 모든 악기가 당신의 손끝을 바라보고 있습니다.',
+      '바람이 스쳐 지나간 선율의 궤적을 기억해 그대로 되돌려주세요.',
+      '마지막 시련을 통과하면 아르카디아의 대합주가 완성됩니다.'
+    ]
+  }
+];
+
+const STAGES = [
+  { id: 1, act: 1, title: '도·미·솔의 등대', desc: '가장 안정적인 3개의 기초음 구분', mode: 'single', pool: [60, 64, 67], count: 6 },
+  { id: 2, act: 1, title: '다섯 개의 발자국', desc: '도·레·미·파·솔 5음 음계 조율', mode: 'single', pool: [60, 62, 64, 65, 67], count: 6 },
+  { id: 3, act: 1, title: '흰 건반의 정원', desc: '도부터 높은 도까지 온음계 8음', mode: 'single', pool: [60, 62, 64, 65, 67, 69, 71, 72], count: 7 },
+  { id: 4, act: 1, title: '밤의 반음계 (12음)', desc: '검은 건반(♯)이 포함된 12반음 전체', mode: 'single', pool: [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72], count: 8 },
+  { id: 5, act: 2, title: '완전한 울림', desc: '완전4도 · 완전5도 · 완전8도 구분', mode: 'interval', pool: ['P4', 'P5', 'P8'], count: 6 },
+  { id: 6, act: 2, title: '빛과 그림자의 2·3도', desc: '단2도 · 장2도 · 단3도 · 장3도 비교', mode: 'interval', pool: ['m2', 'M2', 'm3', 'M3'], count: 7 },
+  { id: 7, act: 2, title: '밤하늘의 모든 거리', desc: '2도부터 8도까지 주요 음정 8종 종합', mode: 'interval', pool: ['m2', 'M2', 'm3', 'M3', 'P4', 'P5', 'M6', 'P8'], count: 8 },
+  { id: 8, act: 3, title: '두 얼굴의 3화음', desc: '장3화음(밝음)과 단3화음(서정) 구분', mode: 'chord', pool: ['maj', 'min'], count: 6 },
+  { id: 9, act: 3, title: '신비의 4색 3화음', desc: '장 · 단 · 감 · 증 3화음 색채 구별', mode: 'chord', pool: ['maj', 'min', 'dim', 'aug'], count: 7 },
+  { id: 10, act: 3, title: '황혼의 7화음', desc: '장7 · 단7 · 딸림7화음의 깊은 울림', mode: 'chord', pool: ['maj7', 'min7', 'dom7'], count: 7 },
+  { id: 11, act: 4, title: '바람의 3음 메아리', desc: '연속으로 들리는 3개 음의 선율 따라 치기', mode: 'motif', pool: [60, 62, 64, 65, 67], len: 3, count: 6 },
+  { id: 12, act: 4, title: '마스터 조율사 시험', desc: '12반음·음정·화음·4음 선율 최종 종합 시련', mode: 'boss', pool: [], len: 4, count: 8 }
+];
+
+const TITLES = [
+  { lv: 1, name: '견습 조율사' },
+  { lv: 3, name: '공명 수련생' },
+  { lv: 5, name: '선율의 기록자' },
+  { lv: 8, name: '수석 음향가' },
+  { lv: 12, name: '아르카디아 마에스트로' }
+];
+
+const INSTRUMENTS = [
+  { id: 'piano', name: '콘서트 그랜드 피아노', cost: 0, desc: '맑고 따뜻한 콘서트홀 기본 피아노 음색' },
+  { id: 'celesta', name: '별빛 첼레스타', cost: 40, desc: '오르골처럼 영롱하게 반짝이는 종소리 음색' },
+  { id: 'rhodes', name: '미드나잇 로즈 일렉피아노', cost: 80, desc: '부드럽고 몽환적인 로파이(Lo-Fi) 감성 음색' },
+  { id: 'harp', name: '아르카디아 골든 하프', cost: 130, desc: '현을 튕기는 섬세하고 우아한 잔향 음색' }
+];
+const INST_ICONS = { piano: '🎹', celesta: '✨', rhodes: '🌙', harp: '🪕' };
+
+/* =====================================================================
+   4. PLAYER META STATE (EXP, LEVEL, STARDUST, QUESTS, INSTRUMENTS)
+   ===================================================================== */
+const Meta = {
+  data: null,
+  load() {
+    this.data = Store.getJSON('res3_meta', null) || {
+      exp: 0, stardust: 20,
+      inst: 'piano', unlockedInst: ['piano'],
+      stars: {}, best: {}, rushBest: 0,
+      arcadeBest: { jam: 0, defense: 0, restore: 0 },
+      seenActs: {},
+      quests: { perf: 0, fever: 0, threeStar: 0 },
+      claimed: {}
+    };
+    if (!this.data.arcadeBest) this.data.arcadeBest = { jam: 0, defense: 0, restore: 0 };
+    return this.data;
+  },
+  save() { Store.setJSON('res3_meta', this.data); },
+  levelInfo() {
+    let lv = 1, rem = this.data.exp, need = 100;
+    while (rem >= need) { rem -= need; lv++; need = Math.round(need * 1.25); }
+    const title = [...TITLES].reverse().find(t => lv >= t.lv)?.name || '견습 조율사';
+    return { lv, rem, need, title };
+  },
+  addExp(amount) {
+    const before = this.levelInfo().lv;
+    this.data.exp += amount;
+    this.save();
+    const after = this.levelInfo();
+    if (after.lv > before) {
+      this.data.stardust += 25;
+      this.save();
+      showLevelUp(after.lv, after.title);
+    }
+  },
+  questDefs() {
+    const q = this.data.quests;
+    return [
+      { id: 'q_perf', name: 'PERFECT 판정 5회', cur: q.perf, max: 5, rew: 30 },
+      { id: 'q_fever', name: 'FEVER(5콤보) 진입 2회', cur: q.fever, max: 2, rew: 40 },
+      { id: 'q_star', name: '스테이지 3성(★★★) 달성', cur: q.threeStar, max: 1, rew: 50 }
+    ];
+  }
+};
+
+function showLevelUp(lv, title) {
+  const b = $('#levelup-banner');
+  $('#levelup-text').textContent = `Lv.${lv} ${title} 승급! (+25 ★)`;
+  b.classList.add('show');
+  AudioEngine.playFanfare();
+  setTimeout(() => b.classList.remove('show'), 3200);
+}
+
+/* =====================================================================
+   5. WEB AUDIO ENGINE (4 Timbres + Reverb + Live AnalyserNode)
+   ===================================================================== */
+const AudioEngine = {
+  ctx: null, master: null, reverb: null, analyser: null, freqData: null,
+  bgmBus: null, bgmOn: true, bgmPlaying: false, bgmTimer: null, bgmStep: 0,
+
+  unlock() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      this.ctx = new AC();
+
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 64;
+      this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+
+      const comp = this.ctx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.ratio.value = 3;
+
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.85;
+      this.master.connect(comp);
+      comp.connect(this.analyser);
+      this.analyser.connect(this.ctx.destination);
+
+      const len = Math.round(this.ctx.sampleRate * 2.5);
+      const ir = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.7);
+      }
+      this.reverb = this.ctx.createConvolver();
+      this.reverb.buffer = ir;
+      const wet = this.ctx.createGain();
+      wet.gain.value = 0.34;
+      this.reverb.connect(wet);
+      wet.connect(this.master);
+
+      this.bgmBus = this.ctx.createGain();
+      this.bgmBus.gain.value = this.bgmOn ? 0.5 : 0;
+      this.bgmBus.connect(this.master);
+      this.bgmBus.connect(this.reverb);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    return true;
+  },
+
+  mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); },
+
+  playNote(midi, delay = 0, dur = 1.6, vol = 0.38, dest = null, forceInst = null) {
+    if (!this.unlock()) return;
+    const inst = forceInst || (Meta.data ? Meta.data.inst : 'piano');
+    const c = this.ctx, t0 = c.currentTime + 0.02 + delay;
+    const out = dest || this.master;
+
+    const filter = c.createBiquadFilter();
+    filter.type = 'lowpass';
+    const env = c.createGain();
+    env.gain.setValueAtTime(0.0001, t0);
+
+    let partials = [];
+    if (inst === 'celesta') {
+      filter.frequency.setValueAtTime(6200, t0);
+      env.gain.linearRampToValueAtTime(vol * 0.9, t0 + 0.006);
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 1.15);
+      partials = [{ t:'sine', m:1, g:0.65 }, { t:'sine', m:2, g:0.25 }, { t:'sine', m:4, g:0.12 }];
+    } else if (inst === 'rhodes') {
+      filter.frequency.setValueAtTime(2200, t0);
+      filter.frequency.exponentialRampToValueAtTime(750, t0 + dur);
+      env.gain.linearRampToValueAtTime(vol, t0 + 0.015);
+      env.gain.exponentialRampToValueAtTime(vol * 0.45, t0 + 0.35);
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 1.1);
+      partials = [{ t:'sine', m:1, g:0.7 }, { t:'triangle', m:2, g:0.18 }, { t:'sine', m:3, g:0.06 }];
+    } else if (inst === 'harp') {
+      filter.frequency.setValueAtTime(4200, t0);
+      filter.frequency.exponentialRampToValueAtTime(1100, t0 + dur);
+      env.gain.linearRampToValueAtTime(vol * 0.95, t0 + 0.005);
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 1.25);
+      partials = [{ t:'triangle', m:1, g:0.62 }, { t:'sine', m:2, g:0.26 }, { t:'sine', m:3, g:0.08 }];
+    } else {
+      filter.frequency.setValueAtTime(3600, t0);
+      filter.frequency.exponentialRampToValueAtTime(880, t0 + dur * 0.85);
+      env.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+      env.gain.exponentialRampToValueAtTime(vol * 0.35, t0 + 0.28);
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      partials = [{ t:'triangle', m:1, g:0.62 }, { t:'sine', m:1, d:4, g:0.32 }, { t:'sine', m:2, d:-3, g:0.16 }, { t:'sine', m:3, g:0.06 }];
+    }
+
+    filter.connect(env);
+    env.connect(out);
+    if (!dest && this.reverb) env.connect(this.reverb);
+
+    const freq = this.mtof(midi);
+    partials.forEach(p => {
+      const osc = c.createOscillator(), og = c.createGain();
+      osc.type = p.t; osc.frequency.value = freq * p.m; if (p.d) osc.detune.value = p.d;
+      og.gain.value = p.g; osc.connect(og); og.connect(filter);
+      osc.start(t0); osc.stop(t0 + dur * 1.3 + 0.08);
+    });
+
+    setTimeout(() => { Bg3D.pulse(midi, vol); OrbFX.pulse(vol); }, Math.max(0, delay * 1000));
+  },
+
+  playCorrect(combo) {
+    if (!this.unlock()) return;
+    const shift = Math.min(combo, 12);
+    const notes = combo >= 10 ? [72 + shift, 76 + shift, 79 + shift, 84 + shift]
+                : combo >= 5  ? [72 + shift, 76 + shift, 79 + shift]
+                : [72 + shift, 79 + shift];
+    notes.forEach((m, i) => this.playNote(clamp(m, 60, 96), i * 0.045, 0.75, 0.14, null, 'celesta'));
+  },
+
+  playMiss() {
+    if (!this.unlock()) return;
+    const c = this.ctx, t0 = c.currentTime + 0.01;
+    const osc = c.createOscillator(), g = c.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(160, t0); osc.frequency.exponentialRampToValueAtTime(104, t0 + 0.18);
+    g.gain.setValueAtTime(0.22, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+    osc.connect(g); g.connect(this.master); osc.start(t0); osc.stop(t0 + 0.24);
+  },
+
+  playFanfare() {
+    if (!this.unlock()) return;
+    [60, 64, 67, 72, 76].forEach((m, i) => this.playNote(m, i * 0.08, 1.8, 0.2, null, 'celesta'));
+  },
+
+  playKick(delay = 0, vol = 0.42) {
+    if (!this.unlock()) return;
+    const c = this.ctx, t0 = c.currentTime + 0.01 + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(135, t0);
+    o.frequency.exponentialRampToValueAtTime(42, t0 + 0.14);
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+    o.connect(g); g.connect(this.master);
+    o.start(t0); o.stop(t0 + 0.24);
+  },
+
+  playSnare(delay = 0, vol = 0.16) {
+    if (!this.unlock()) return;
+    const c = this.ctx, t0 = c.currentTime + 0.01 + delay;
+    const len = Math.round(c.sampleRate * 0.12);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 1800;
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
+    src.connect(f); f.connect(g); g.connect(this.master);
+    src.start(t0);
+  },
+
+  playHat(delay = 0, vol = 0.06) {
+    if (!this.unlock()) return;
+    const c = this.ctx, t0 = c.currentTime + 0.01 + delay;
+    const len = Math.round(c.sampleRate * 0.045);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; f.type = 'highpass'; f.frequency.value = 6500;
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.045);
+    src.connect(f); f.connect(g); g.connect(this.master);
+    src.start(t0);
+  },
+
+  playBass(midi, delay = 0, dur = 0.45, vol = 0.22) {
+    if (!this.unlock()) return;
+    const c = this.ctx, t0 = c.currentTime + 0.01 + delay;
+    const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'triangle'; o.frequency.value = this.mtof(midi);
+    f.type = 'lowpass'; f.frequency.value = 420;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(f); f.connect(g); g.connect(this.master);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  },
+
+  playSourNote(midi, dur = 0.55) {
+    if (!this.unlock()) return;
+    const c = this.ctx, t0 = c.currentTime + 0.01;
+    const o1 = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o1.type = 'sawtooth'; o2.type = 'triangle';
+    o1.frequency.value = this.mtof(midi);
+    o2.frequency.value = this.mtof(midi) * 1.032;
+    f.type = 'lowpass'; f.frequency.value = 1400;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.24, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o1.connect(f); o2.connect(f); f.connect(g); g.connect(this.master);
+    o1.start(t0); o2.start(t0); o1.stop(t0 + dur + 0.05); o2.stop(t0 + dur + 0.05);
+  },
+
+  playLaser() {
+    if (!this.unlock()) return;
+    const c = this.ctx, t0 = c.currentTime + 0.01;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(980, t0);
+    o.frequency.exponentialRampToValueAtTime(340, t0 + 0.11);
+    g.gain.setValueAtTime(0.14, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
+    o.connect(g); g.connect(this.master);
+    o.start(t0); o.stop(t0 + 0.13);
+  },
+
+  startBgm() {
+    if (!this.bgmOn || this.bgmPlaying) return;
+    if (!this.unlock()) return;
+    this.bgmPlaying = true;
+    if (this.bgmBus && this.ctx) this.bgmBus.gain.setTargetAtTime(0.5, this.ctx.currentTime, 0.4);
+    const prog = [[48,60,64,67,71], [45,57,60,64,67], [41,57,60,65,69], [43,55,59,62,67]];
+    const step = () => {
+      if (!this.bgmPlaying || !this.bgmOn) return;
+      const ch = prog[this.bgmStep++ % prog.length];
+      ch.forEach((m, i) => this.playNote(m, i * 0.45, 4.0, 0.065, this.bgmBus, 'piano'));
+      this.bgmTimer = setTimeout(step, 4600);
+    };
+    step();
+  },
+
+  stopBgm() {
+    this.bgmPlaying = false;
+    clearTimeout(this.bgmTimer);
+    if (this.bgmBus && this.ctx) this.bgmBus.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.2);
+  },
+
+  toggleBgm() {
+    this.bgmOn = !this.bgmOn;
+    const btn = $('#btn-bgm');
+    btn.textContent = this.bgmOn ? 'BGM ON' : 'BGM OFF';
+    btn.classList.toggle('off', !this.bgmOn);
+    if (this.bgmOn && $('#screen-home').classList.contains('active')) this.startBgm();
+    else this.stopBgm();
+  }
+};
+
+/* =====================================================================
+   6. 60FPS FULL-SCREEN 3D BACKGROUND + LIVE AUDIO VISUALIZER + FX LAYER
+   ===================================================================== */
+const Bg3D = {
+  cv: $('#bg-canvas'), ctx: null, W: 0, H: 0, dpr: 1,
+  mx: 0, my: 0, tier: 0, energy: 0,
+  dust: [], stars: [], waves: [],
+
+  init() {
+    this.ctx = this.cv.getContext('2d');
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    window.addEventListener('pointermove', e => {
+      this.mx = (e.clientX / this.W - 0.5) * 2;
+      this.my = (e.clientY / this.H - 0.5) * 2;
+    });
+    for (let i = 0; i < 72; i++) {
+      this.dust.push({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 2, v: 0.006 + Math.random() * 0.015, ph: Math.random() * 6.28 });
+    }
+    requestAnimationFrame(t => this.loop(t));
+  },
+
+  resize() {
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.W = window.innerWidth; this.H = window.innerHeight;
+    this.cv.width = Math.round(this.W * this.dpr);
+    this.cv.height = Math.round(this.H * this.dpr);
+  },
+
+  pulse(midi, vol) {
+    this.energy = Math.min(1, this.energy + vol * 0.85);
+    const px = this.W * (0.2 + clamp((midi - 55) / 24, 0, 1) * 0.6);
+    const col = this.tier === 2 ? '230,168,156' : this.tier === 1 ? '245,223,159' : '214,189,134';
+    this.waves.push({ x: px, y: this.H * 0.44, r: 12, maxR: Math.min(this.W, this.H) * 0.46, a: 0.55, col });
+  },
+
+  burst(tier) {
+    const n = tier === 2 ? 12 : 6;
+    for (let i = 0; i < n; i++) {
+      this.stars.push({
+        x: Math.random() * this.W, y: Math.random() * this.H * 0.4,
+        vx: (Math.random() - 0.5) * 10 + 6, vy: 3 + Math.random() * 5, life: 1,
+        col: tier === 2 ? '230,168,156' : '245,223,159'
+      });
+    }
+    this.waves.push({ x: this.W / 2, y: this.H * 0.42, r: 24, maxR: Math.max(this.W, this.H) * 0.65, a: 0.8, col: tier === 2 ? '230,168,156' : '245,223,159' });
+  },
+
+  loop(now) {
+    requestAnimationFrame(t => this.loop(t));
+    const { ctx, W, H, dpr } = this;
+    const t = now * 0.001;
+    this.energy *= 0.94;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#05060b');
+    bg.addColorStop(0.55, this.tier === 2 ? '#160d18' : this.tier === 1 ? '#12121d' : '#0a0e18');
+    bg.addColorStop(1, '#120f0c');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    const cx = W * 0.5 + this.mx * 26;
+    const spotCol = this.tier === 2 ? '230,168,156' : '245,223,159';
+    const spot = ctx.createRadialGradient(cx, H * 0.12, 10, cx, H * 0.42, Math.max(W, H) * 0.72);
+    spot.addColorStop(0, `rgba(${spotCol}, ${0.09 + this.tier * 0.09 + this.energy * 0.08})`);
+    spot.addColorStop(1, 'rgba(6, 7, 12, 0)');
+    ctx.fillStyle = spot; ctx.fillRect(0, 0, W, H);
+
+    const horizonY = H * 0.58 + this.my * 12;
+    ctx.save();
+    ctx.strokeStyle = `rgba(${spotCol}, ${0.075 + this.tier * 0.06 + this.energy * 0.06})`;
+    ctx.lineWidth = 1;
+    for (let i = -8; i <= 8; i++) {
+      ctx.beginPath();
+      ctx.moveTo(cx + i * 18, horizonY);
+      ctx.lineTo(cx + i * (W * 0.12), H + 20);
+      ctx.stroke();
+    }
+    for (let r = 1; r <= 7; r++) {
+      const p = ((r / 7) + (t * (0.08 + this.tier * 0.05)) % (1 / 7));
+      const y = horizonY + Math.pow(p, 2.2) * (H - horizonY + 30);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.restore();
+
+    if (AudioEngine.analyser && AudioEngine.freqData) {
+      AudioEngine.analyser.getByteFrequencyData(AudioEngine.freqData);
+      const bars = 28, bw = W / bars;
+      for (let i = 0; i < bars; i++) {
+        const val = AudioEngine.freqData[i % AudioEngine.freqData.length] / 255;
+        const bh = val * 74 + this.energy * 14 * Math.sin(t * 4 + i);
+        if (bh > 2) {
+          ctx.fillStyle = `rgba(${spotCol}, ${0.12 + val * 0.22})`;
+          ctx.fillRect(i * bw + 2, H - bh, bw - 4, bh);
+        }
+      }
+    }
+
+    for (let i = this.waves.length - 1; i >= 0; i--) {
+      const w = this.waves[i];
+      w.r += (w.maxR - w.r) * 0.048 + 1.8; w.a *= 0.955;
+      if (w.a < 0.015) { this.waves.splice(i, 1); continue; }
+      ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${w.col}, ${w.a})`; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+
+    for (let i = this.stars.length - 1; i >= 0; i--) {
+      const s = this.stars[i];
+      s.x += s.vx; s.y += s.vy; s.life -= 0.022;
+      if (s.life <= 0) { this.stars.splice(i, 1); continue; }
+      ctx.strokeStyle = `rgba(${s.col}, ${s.life})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 4, s.y - s.vy * 4); ctx.stroke();
+    }
+
+    for (const d of this.dust) {
+      d.y -= d.v * 0.045 * (1 + this.tier * 1.2); d.ph += 0.018;
+      if (d.y < -0.02) { d.y = 1.02; d.x = Math.random(); }
+      const x = d.x * W + Math.sin(d.ph) * 14;
+      ctx.fillStyle = `rgba(${spotCol}, ${0.18 + this.tier * 0.16})`;
+      ctx.beginPath(); ctx.arc(x, d.y * H, d.r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+};
+
+const FX = {
+  cv: $('#fx-canvas'), ctx: null, W: 0, H: 0, dpr: 1,
+  parts: [], arcs: [],
+  init() {
+    this.ctx = this.cv.getContext('2d');
+    const resize = () => {
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.W = window.innerWidth; this.H = window.innerHeight;
+      this.cv.width = Math.round(this.W * this.dpr);
+      this.cv.height = Math.round(this.H * this.dpr);
+    };
+    resize(); window.addEventListener('resize', resize);
+    requestAnimationFrame(() => this.loop());
+  },
+  spawnClick(x, y, ok = true) {
+    const col = ok ? '#f5df9f' : '#de7878';
+    const syms = ['♪', '♫', '✦', '·'];
+    for (let i = 0; i < 12; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 4.5;
+      this.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5, life: 1, sym: syms[i % syms.length], col, sz: 10 + Math.random() * 10 });
+    }
+    const staff = $('#staff-box')?.getBoundingClientRect();
+    if (staff && staff.width > 0) {
+      this.arcs.push({ x0: x, y0: y, x1: staff.left + staff.width / 2, y1: staff.top + staff.height / 2, p: 0, col });
+    }
+  },
+  loop() {
+    requestAnimationFrame(() => this.loop());
+    const { ctx, W, H, dpr } = this;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    for (let i = this.parts.length - 1; i >= 0; i--) {
+      const p = this.parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life -= 0.025;
+      if (p.life <= 0) { this.parts.splice(i, 1); continue; }
+      ctx.globalAlpha = p.life; ctx.fillStyle = p.col;
+      ctx.font = `${p.sz}px serif`; ctx.fillText(p.sym, p.x, p.y);
+    }
+    for (let i = this.arcs.length - 1; i >= 0; i--) {
+      const a = this.arcs[i];
+      a.p += 0.065;
+      if (a.p >= 1) { this.arcs.splice(i, 1); continue; }
+      const x = a.x0 + (a.x1 - a.x0) * a.p;
+      const y = a.y0 + (a.y1 - a.y0) * a.p - Math.sin(a.p * Math.PI) * 70;
+      ctx.globalAlpha = 1 - a.p; ctx.fillStyle = a.col;
+      ctx.beginPath(); ctx.arc(x, y, 5 * (1 - a.p * 0.5), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+};
+
+const OrbFX = {
+  energy: 0,
+  pulse(v) { this.energy = Math.min(1, this.energy + v * 1.4); },
+  init() {
+    const cv = $('#orb-canvas'), g = cv.getContext('2d');
+    const loop = now => {
+      requestAnimationFrame(loop);
+      const t = now * 0.001;
+      this.energy *= 0.93;
+      g.clearRect(0, 0, 152, 152);
+      const cx = 76, cy = 76, r = 24 + this.energy * 16;
+      const col = Bg3D.tier === 2 ? '230,168,156' : '245,223,159';
+
+      const gr = g.createRadialGradient(cx, cy, 4, cx, cy, r * 1.8);
+      gr.addColorStop(0, `rgba(${col}, ${0.8 + this.energy * 0.2})`);
+      gr.addColorStop(0.45, `rgba(${col}, ${0.22 + this.energy * 0.25})`);
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r * 1.8, 0, Math.PI * 2); g.fill();
+
+      for (let i = 0; i < 2; i++) {
+        g.save(); g.translate(cx, cy); g.rotate(t * (i ? -1.1 : 0.8) + i);
+        g.strokeStyle = `rgba(${col}, ${0.5 + this.energy * 0.4})`; g.lineWidth = 1.4;
+        g.beginPath(); g.ellipse(0, 0, r * 1.35, r * 0.55, 0, 0, Math.PI * 2); g.stroke();
+        g.restore();
+      }
+      g.fillStyle = '#fff9e6'; g.font = '22px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('𝄞', cx, cy + 2);
+    };
+    requestAnimationFrame(loop);
+  }
+};
+
+/* =====================================================================
+   7. CINEMATIC OPENING — EAR VORTEX + EXTENDED Y. YEOJUN CREDITS
+   ===================================================================== */
+const Opening3D = {
+  raf: 0, timers: [], running: false, burstDone: false,
+
+  drawEar(g, cx, cy, s, alpha, glowPower) {
+    g.save(); g.translate(cx, cy); g.scale(s, s); g.lineCap = 'round'; g.lineJoin = 'round';
+    const aura = g.createRadialGradient(-4, 4, 4, 0, 0, 96);
+    aura.addColorStop(0, `rgba(245, 223, 159, ${(0.2 + glowPower * 0.35) * alpha})`);
+    aura.addColorStop(1, 'rgba(4, 5, 9, 0)');
+    g.fillStyle = aura; g.beginPath(); g.arc(0, 0, 96, 0, Math.PI * 2); g.fill();
+
+    g.shadowColor = 'rgba(245, 223, 159, 0.8)'; g.shadowBlur = 12 + glowPower * 18;
+    g.strokeStyle = `rgba(245, 223, 159, ${0.92 * alpha})`; g.lineWidth = 2.2;
+    g.beginPath();
+    g.moveTo(-18, -32);
+    g.bezierCurveTo(-16, -68, 34, -74, 44, -36);
+    g.bezierCurveTo(52, -4, 34, 24, 24, 44);
+    g.bezierCurveTo(16, 62, -2, 74, -14, 62);
+    g.bezierCurveTo(-22, 54, -16, 42, -10, 34);
+    g.stroke();
+
+    g.strokeStyle = `rgba(214, 189, 134, ${0.72 * alpha})`; g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(-10, -24);
+    g.bezierCurveTo(-6, -48, 24, -50, 28, -24);
+    g.bezierCurveTo(32, -4, 18, 16, 10, 32);
+    g.bezierCurveTo(4, 44, -6, 46, -8, 36);
+    g.stroke();
+
+    g.strokeStyle = `rgba(245, 223, 159, ${0.85 * alpha})`; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(-16, -4); g.quadraticCurveTo(-2, 4, -14, 18); g.stroke();
+
+    const core = g.createRadialGradient(-4, 6, 1, -4, 6, 22 + glowPower * 18);
+    core.addColorStop(0, `rgba(255, 248, 224, ${(0.58 + glowPower * 0.42) * alpha})`);
+    core.addColorStop(1, 'rgba(214, 189, 134, 0)');
+    g.fillStyle = core; g.beginPath(); g.arc(-4, 6, 22 + glowPower * 18, 0, Math.PI * 2); g.fill();
+    g.restore();
+  },
+
+  start() {
+    const el = $('#opening'), cv = $('#opening-canvas'), g = cv.getContext('2d');
+    this.timers.forEach(clearTimeout); this.timers = [];
+    cancelAnimationFrame(this.raf);
+    this.running = true; this.burstDone = false;
+
+    el.className = ''; el.style.display = 'flex';
+    $('#op-credit-layer').classList.remove('show');
+    $('#op-title-layer').classList.remove('show');
+
+    let W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
+
+    const symbols = ['♪', '♫', '♩', '𝄞', '𝄢'];
+    const notes = Array.from({ length: 48 }, (_, i) => ({
+      sym: symbols[i % symbols.length],
+      angle0: (i / 48) * Math.PI * 2 + Math.random() * 0.4,
+      dist0: Math.max(W, H) * (0.48 + Math.random() * 0.36),
+      spawnT: (i / 48) * 2.5, dur: 1.1 + Math.random() * 0.45,
+      size: 16 + Math.random() * 14, spin: (Math.random() - 0.5) * 2.4
+    }));
+    const heroClef = { sym: '𝄞', angle0: Math.PI * 1.18, dist0: Math.max(W, H) * 0.46, spawnT: 2.35, dur: 1.45, size: 44 };
+    const ripples = [], burstDust = [];
+    const t0 = performance.now();
+
+    this.timers.push(setTimeout(() => { el.classList.add('letterbox'); $('#op-credit-layer').classList.add('show'); }, 5000));
+    this.timers.push(setTimeout(() => { $('#op-credit-layer').classList.remove('show'); }, 8900));
+    this.timers.push(setTimeout(() => { $('#op-title-layer').classList.add('show'); }, 9200));
+    this.timers.push(setTimeout(() => this.finish(), 11200));
+
+    const frame = now => {
+      if (!this.running) return;
+      this.raf = requestAnimationFrame(frame);
+      const sec = (now - t0) / 1000;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.fillStyle = '#040509'; g.fillRect(0, 0, W, H);
+
+      const earScale = clamp(Math.min(W, H) / 460, 0.85, 1.55);
+      const earX = W * 0.52, earY = H * 0.48;
+      const canalX = earX - 4 * earScale, canalY = earY + 6 * earScale;
+
+      if (sec >= 3.8 && !this.burstDone) {
+        this.burstDone = true;
+        for (let r = 0; r < 6; r++) ripples.push({ r: 10 + r * 14, speed: 3.2 + r * 0.8, a: 0.88 - r * 0.11 });
+        for (let d = 0; d < 72; d++) {
+          const ang = Math.random() * Math.PI * 2, sp = 1.8 + Math.random() * 5.5;
+          burstDust.push({ x: canalX, y: canalY, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 1 + Math.random() * 2.4, life: 1 });
+        }
+        if (AudioEngine.ctx && AudioEngine.ctx.state === 'running') {
+          [48, 55, 60, 64, 67, 72].forEach((m, i) => AudioEngine.playNote(m, i * 0.055, 3.8, 0.14, null, 'piano'));
+        }
+      }
+
+      const earAlpha = sec < 0.6 ? sec / 0.6 : sec < 4.9 ? 1 : Math.max(0.16, 1 - (sec - 4.9) * 0.55);
+      const glowPower = sec >= 3.8 ? Math.max(0, 1 - (sec - 3.8) / 1.8) : clamp(sec / 3.8, 0, 0.48);
+
+      if (sec < 4.3) {
+        const ribA = sec < 3.6 ? 0.38 : Math.max(0, 0.38 * (1 - (sec - 3.6) / 0.7));
+        for (let w = 0; w < 3; w++) {
+          g.beginPath();
+          for (let s = 0; s <= 48; s++) {
+            const p = s / 48, rad = Math.max(W, H) * 0.55 * Math.pow(1 - p, 1.5);
+            const ang = p * 5.2 - sec * 1.9 + (w * Math.PI * 2) / 3;
+            const x = canalX + Math.cos(ang) * rad, y = canalY + Math.sin(ang) * rad * 0.72;
+            s === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+          }
+          g.strokeStyle = `rgba(214, 189, 134, ${ribA})`; g.lineWidth = 1.2; g.stroke();
+        }
+      }
+
+      this.drawEar(g, earX, earY, earScale, earAlpha, glowPower);
+
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (const n of notes) {
+        const age = sec - n.spawnT;
+        if (age < 0 || age > n.dur) continue;
+        const p = age / n.dur, eIn = p * p * p;
+        const rad = n.dist0 * (1 - eIn), ang = n.angle0 + p * 3.8;
+        const x = canalX + Math.cos(ang) * rad, y = canalY + Math.sin(ang) * rad * 0.78;
+        g.save(); g.translate(x, y); g.rotate(n.spin * p);
+        g.fillStyle = `rgba(245, 223, 159, ${(p < 0.15 ? p / 0.15 : 1 - p) * 0.92})`;
+        g.font = `400 ${Math.max(6, n.size * (1 - eIn * 0.82))}px serif`;
+        g.fillText(n.sym, 0, 0); g.restore();
+      }
+
+      const hAge = sec - heroClef.spawnT;
+      if (hAge >= 0 && hAge <= heroClef.dur) {
+        const p = hAge / heroClef.dur, eIn = p * p;
+        const rad = heroClef.dist0 * (1 - eIn), ang = heroClef.angle0 + p * 2.2;
+        g.save(); g.translate(canalX + Math.cos(ang) * rad, canalY + Math.sin(ang) * rad * 0.75);
+        g.fillStyle = '#fff6d6'; g.shadowColor = '#f5df9f'; g.shadowBlur = 22;
+        g.font = `400 ${Math.max(10, heroClef.size * (1 - eIn * 0.72))}px serif`;
+        g.fillText(heroClef.sym, 0, 0); g.restore();
+      }
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i]; rp.r += rp.speed * 2.4; rp.a *= 0.972;
+        if (rp.a < 0.01) { ripples.splice(i, 1); continue; }
+        g.beginPath(); g.arc(canalX, canalY, rp.r, 0, Math.PI * 2);
+        g.strokeStyle = `rgba(245, 223, 159, ${rp.a})`; g.lineWidth = 1.6; g.stroke();
+      }
+      for (let i = burstDust.length - 1; i >= 0; i--) {
+        const d = burstDust[i]; d.x += d.vx; d.y += d.vy; d.vx *= 0.985; d.vy *= 0.985; d.life -= 0.013;
+        if (d.life <= 0) { burstDust.splice(i, 1); continue; }
+        g.fillStyle = `rgba(245, 223, 159, ${d.life})`; g.beginPath(); g.arc(d.x, d.y, d.r, 0, Math.PI * 2); g.fill();
+      }
+    };
+    this.raf = requestAnimationFrame(frame);
+  },
+
+  finish() {
+    if (!this.running) return;
+    this.running = false; this.timers.forEach(clearTimeout); cancelAnimationFrame(this.raf);
+    AudioEngine.unlock();
+    if (AudioEngine.bgmOn) AudioEngine.startBgm();
+    const el = $('#opening'); el.classList.add('done');
+    setTimeout(() => { el.style.display = 'none'; }, 1000);
+  }
+};
+
+/* =====================================================================
+   8. 2.35:1 CANVAS CUTSCENE PLAYER
+   ===================================================================== */
+const Cutscene = {
+  raf: 0, timer: 0, lines: [], idx: 0, onDone: null, scene: 'rain', active: false,
+  play(act, onDone) {
+    this.active = true; this.scene = act.scene; this.lines = act.intro; this.idx = 0; this.onDone = onDone;
+    $('#cine-tag').textContent = `${act.no} · PROLOGUE — ${act.title}`;
+    $('#cutscene').classList.remove('hidden');
+    AudioEngine.stopBgm();
+    [60, 64, 67, 72].forEach((m, i) => AudioEngine.playNote(m, i * 0.55, 3.2, 0.14));
+    this.showLine(); this.startCanvas();
+  },
+  showLine() {
+    clearTimeout(this.timer);
+    if (this.idx >= this.lines.length) { this.close(); return; }
+    const sub = $('#cine-sub'); sub.style.opacity = '0';
+    setTimeout(() => { sub.textContent = this.lines[this.idx]; sub.style.transition = 'opacity 0.6s'; sub.style.opacity = '1'; }, 120);
+    this.timer = setTimeout(() => { this.idx++; this.showLine(); }, 3200);
+  },
+  next() { if (this.active) { this.idx++; this.showLine(); } },
+  close() {
+    if (!this.active) return;
+    this.active = false; clearTimeout(this.timer); cancelAnimationFrame(this.raf);
+    $('#cutscene').classList.add('hidden');
+    if (this.onDone) { const fn = this.onDone; this.onDone = null; fn(); }
+  },
+  startCanvas() {
+    const cv = $('#cine-canvas'), g = cv.getContext('2d'), t0 = performance.now();
+    const frame = now => {
+      if (!this.active) return;
+      this.raf = requestAnimationFrame(frame);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = cv.clientWidth || 800, H = cv.clientHeight || 340;
+      if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const sec = (now - t0) / 1000;
+      g.fillStyle = '#05070d'; g.fillRect(0, 0, W, H);
+
+      const cx = W / 2, cy = H * 0.48;
+      for (let i = 1; i <= 4; i++) {
+        g.save(); g.translate(cx, cy); g.rotate(sec * (i % 2 ? 0.35 : -0.28) + i);
+        g.strokeStyle = `rgba(245, 223, 159, ${0.5 - i * 0.09})`; g.lineWidth = 1.4;
+        g.beginPath(); g.ellipse(0, 0, 45 + i * 36, (45 + i * 36) * 0.42, 0, 0, Math.PI * 2); g.stroke();
+        g.restore();
+      }
+      g.fillStyle = 'rgba(245,223,159,0.75)'; g.font = '32px serif'; g.textAlign = 'center';
+      g.fillText(this.scene === 'rain' ? '♩' : this.scene === 'stars' ? '♫' : this.scene === 'glass' ? '♪' : '𝄞', cx, cy + 10);
+    };
+    this.raf = requestAnimationFrame(frame);
+  }
+};
+
+/* =====================================================================
+   9. SVG MUSICAL STAFF
+   ===================================================================== */
+function renderStaff(notes = [], color = '#f5df9f', showMeta = false, labelText = '') {
+  const stepMap = { 60:0, 61:0, 62:1, 63:1, 64:2, 65:3, 66:3, 67:4, 68:4, 69:5, 70:5, 71:6, 72:7, 73:7, 74:8, 75:8, 76:9, 77:10, 79:11 };
+  const isSharp = m => [61, 63, 66, 68, 70, 73, 75].includes(m);
+
+  let svg = `<svg viewBox="0 0 460 114" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i = 0; i < 5; i++) {
+    const y = 30 + i * 11;
+    svg += `<line x1="16" y1="${y}" x2="444" y2="${y}" stroke="rgba(235,229,214,0.24)" stroke-width="1"/>`;
+  }
+  svg += `<text x="24" y="72" font-family="serif" font-size="52" fill="#d6bd86" opacity="0.9">𝄞</text>`;
+  svg += `<line x1="80" y1="85" x2="104" y2="85" stroke="rgba(214,189,134,0.45)" stroke-width="1.2"/>`;
+  svg += `<ellipse cx="92" cy="85" rx="6.5" ry="4.5" fill="none" stroke="rgba(214,189,134,0.6)" stroke-width="1.2"/>`;
+  svg += `<text x="92" y="102" text-anchor="middle" font-size="9.5" fill="#928b7f">도</text>`;
+
+  if (notes.length) {
+    const startX = notes.length === 1 ? 255 : 175;
+    const gap = notes.length > 1 ? Math.min(68, 210 / (notes.length - 1)) : 0;
+    const coords = notes.map((m, i) => ({ m, x: startX + i * gap, y: 85 - (stepMap[m] ?? 0) * 5.5, step: stepMap[m] ?? 0 }));
+
+    if (showMeta && coords.length >= 2 && labelText) {
+      const a = coords[0], b = coords[coords.length - 1];
+      const topY = Math.min(...coords.map(c => c.y)) - 15;
+      svg += `<path d="M${a.x} ${a.y - 7} Q${(a.x + b.x) / 2} ${topY} ${b.x} ${b.y - 7}" fill="none" stroke="${color}" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.8"/>`;
+      svg += `<text x="${(a.x + b.x) / 2}" y="${Math.max(13, topY + 2)}" text-anchor="middle" font-size="11" fill="${color}" font-family="var(--serif)">${labelText}</text>`;
+    }
+
+    coords.forEach(c => {
+      if (c.step === 0) svg += `<line x1="${c.x - 12}" y1="85" x2="${c.x + 12}" y2="85" stroke="${color}" stroke-width="1.2"/>`;
+      if (isSharp(c.m)) svg += `<text x="${c.x - 15}" y="${c.y + 4}" font-size="13" fill="${color}">♯</text>`;
+      svg += `<ellipse cx="${c.x}" cy="${c.y}" rx="7" ry="5" transform="rotate(-16 ${c.x} ${c.y})" fill="${color}"/>`;
+      const dir = c.step >= 6 ? 1 : -1;
+      const sx = dir === -1 ? c.x + 6 : c.x - 6;
+      svg += `<line x1="${sx}" y1="${c.y}" x2="${sx}" y2="${c.y + dir * 26}" stroke="${color}" stroke-width="1.3"/>`;
+      if (showMeta) svg += `<text x="${c.x}" y="102" text-anchor="middle" font-size="10.5" fill="${color}" font-family="var(--serif)">${noteName(c.m)}</text>`;
+    });
+  } else {
+    svg += `<text x="265" y="56" text-anchor="middle" font-size="12.5" fill="rgba(235,229,214,0.34)" font-family="var(--serif)">소리를 듣고 정답을 조율해 보세요</text>`;
+  }
+  svg += `</svg>`;
+  $('#staff-box').innerHTML = svg;
+}
+
+/* =====================================================================
+   10. GAMEPLAY ENGINE (12-Stage Story & 60s Endless Rush)
+   ===================================================================== */
+const Game = {
+  type: 'story', stage: null, heartMode: 'challenge',
+  qIndex: 0, totalQ: 6, score: 0, combo: 0, maxCombo: 0, correctCount: 0, perfectCount: 0,
+  lives: 3, locked: false, currentQ: null, motifInput: [],
+  qStartT: 0, replayed: false,
+  skills: { ref: 3, slow: 2, filter: 1 },
+  timerId: 0, timeLeft: 12, maxTime: 12,
+  lastResult: null,
+
+  startStory(st, skipCutscene = false) {
+    const act = ACTS.find(a => a.id === st.act);
+    const begin = () => {
+      this.type = 'story'; this.stage = st; this.totalQ = st.count;
+      this.resetRun();
+      $('#play-eyebrow').textContent = `${act.no} · STAGE ${st.id}`;
+      $('#play-title').textContent = st.title;
+      $('#hud-q-label').textContent = 'STAGE';
+      openScreen('play');
+      this.nextQuestion();
+    };
+    if (!skipCutscene && !Meta.data.seenActs[act.id]) {
+      Meta.data.seenActs[act.id] = true; Meta.save();
+      Cutscene.play(act, begin);
+    } else begin();
+  },
+
+  startRush() {
+    this.type = 'rush'; this.stage = null; this.totalQ = Infinity;
+    this.resetRun();
+    this.timeLeft = 60; this.maxTime = 60;
+    $('#play-eyebrow').textContent = '60-SECOND SURVIVAL';
+    $('#play-title').textContent = '⚡ ENDLESS RUSH';
+    $('#hud-q-label').textContent = 'SOLVED';
+    openScreen('play');
+    this.nextQuestion();
+    this.startTimerLoop();
+  },
+
+  resetRun() {
+    clearInterval(this.timerId);
+    this.qIndex = 0; this.score = 0; this.combo = 0; this.maxCombo = 0;
+    this.correctCount = 0; this.perfectCount = 0; this.lives = 3; this.locked = false;
+    this.skills = { ref: 3, slow: 2, filter: 1 };
+    Bg3D.tier = 0;
+    this.syncSkillsUI();
+    this.updateHUD();
+  },
+
+  generateQuestion() {
+    let mode, pool, len = 3;
+    if (this.type === 'rush') {
+      if (this.combo < 3) { mode = 'single'; pool = [60,62,64,65,67,69,71,72]; }
+      else if (this.combo < 6) { mode = 'interval'; pool = ['M2','m3','M3','P4','P5','P8']; }
+      else if (this.combo < 10) { mode = 'chord'; pool = ['maj','min','dim','aug','maj7','min7']; }
+      else { mode = ['single','interval','chord','motif'][Math.floor(Math.random() * 4)]; pool = [60,62,64,65,67,69,71,72]; }
+    } else {
+      mode = this.stage.mode; pool = this.stage.pool; len = this.stage.len || 3;
+      if (mode === 'boss') {
+        const seq = ['single','interval','chord','motif'];
+        mode = seq[this.qIndex % 4];
+        if (mode === 'single') pool = [60,61,62,63,64,65,66,67,68,69,70,71,72];
+        if (mode === 'interval') pool = ['m2','M2','m3','M3','P4','P5','M6','P8'];
+        if (mode === 'chord') pool = ['maj','min','dim','aug','maj7','min7','dom7'];
+        if (mode === 'motif') { pool = [60,62,64,65,67,69]; len = 4; }
+      }
+    }
+
+    if (mode === 'single') {
+      const m = pool[Math.floor(Math.random() * pool.length)];
+      return { mode:'single', prompt:'울려 퍼지는 한 음을 듣고 건반을 눌러 보세요', notes:[m], answer:m, label:noteName(m), tip:`정답: ${noteName(m)} — 기준음 도(C4)와 비교해 기억해 보세요.` };
+    }
+    if (mode === 'interval') {
+      const id = pool[Math.floor(Math.random() * pool.length)];
+      const iv = INTERVALS[id];
+      return { mode:'interval', prompt:'두 음 사이의 거리(음정)를 맞혀 보세요', notes:[60, 60 + iv.semi], answer:id, options:pool, label:iv.name, tip:iv.tip };
+    }
+    if (mode === 'chord') {
+      const id = pool[Math.floor(Math.random() * pool.length)];
+      const ch = CHORDS[id];
+      const root = [60, 62, 65, 67][Math.floor(Math.random() * 4)];
+      return { mode:'chord', prompt:'화음의 색채를 듣고 정답을 선택하세요', notes:ch.offsets.map(o => root + o), answer:id, options:pool, label:ch.name, tip:ch.tip };
+    }
+    const seq = [60];
+    for (let i = 1; i < len; i++) seq.push(pool[Math.floor(Math.random() * pool.length)]);
+    return { mode:'motif', prompt:`바람이 남긴 ${len}음 선율을 순서대로 연주해 보세요`, notes:seq, answer:seq, label:`${len}음 선율`, tip:`정답 선율: ${seq.map(noteName).join(' → ')}` };
+  },
+
+  nextQuestion() {
+    if (this.type === 'story' && this.qIndex >= this.totalQ) { this.finishRun(true); return; }
+    this.locked = false; this.motifInput = []; this.replayed = false;
+    this.currentQ = this.generateQuestion();
+    $('#prompt-label').textContent = this.currentQ.prompt;
+    $('#tip-bar').textContent = '';
+    renderStaff([], '#f5df9f', false);
+    this.renderAnswerUI();
+    this.updateHUD();
+
+    if (this.type === 'story' && this.heartMode === 'challenge') {
+      this.maxTime = this.currentQ.mode === 'motif' ? 16 : 12;
+      this.timeLeft = this.maxTime;
+      this.startTimerLoop();
+    } else if (this.type === 'story') {
+      $('#hud-timer').textContent = '∞';
+      $('#tension-fill').style.width = '100%';
+    }
+
+    setTimeout(() => { this.qStartT = performance.now(); this.playCurrent(false); }, 280);
+  },
+
+  startTimerLoop() {
+    clearInterval(this.timerId);
+    this.timerId = setInterval(() => {
+      if (this.locked && this.type === 'story') return;
+      this.timeLeft = Math.max(0, this.timeLeft - 0.1);
+      $('#hud-timer').textContent = `${this.timeLeft.toFixed(1)}s`;
+      const pct = clamp((this.timeLeft / this.maxTime) * 100, 0, 100);
+      const fill = $('#tension-fill');
+      fill.style.width = `${pct}%`;
+      fill.classList.toggle('low', this.timeLeft <= (this.type === 'rush' ? 10 : 3.5));
+
+      if (this.timeLeft <= 0) {
+        if (this.type === 'rush') { clearInterval(this.timerId); this.finishRun(true); }
+        else if (!this.locked) { this.resolveAnswer(false, null, true); }
+      }
+    }, 100);
+  },
+
+  playCurrent(slow = false) {
+    const q = this.currentQ; if (!q) return;
+    if (q.mode === 'single') AudioEngine.playNote(q.notes[0], 0, 1.8, 0.42);
+    else if (q.mode === 'interval') {
+      const gap = slow ? 0.68 : 0.4;
+      AudioEngine.playNote(q.notes[0], 0, 1.4, 0.36);
+      AudioEngine.playNote(q.notes[1], gap, 1.5, 0.36);
+      if (!slow) { AudioEngine.playNote(q.notes[0], gap + 0.68, 1.3, 0.28); AudioEngine.playNote(q.notes[1], gap + 0.68, 1.3, 0.28); }
+    } else if (q.mode === 'chord') {
+      const gap = slow ? 0.38 : 0.12;
+      q.notes.forEach((m, i) => AudioEngine.playNote(m, i * gap, 1.5, 0.28));
+      if (!slow) q.notes.forEach(m => AudioEngine.playNote(m, 0.72, 1.6, 0.26));
+    } else {
+      const step = slow ? 0.62 : 0.4;
+      q.notes.forEach((m, i) => AudioEngine.playNote(m, i * step, 0.9, 0.36));
+    }
+  },
+
+  renderAnswerUI() {
+    const area = $('#answer-area'), q = this.currentQ;
+    $('#motif-bar').classList.toggle('show', q.mode === 'motif');
+    $('#btn-clear-motif').style.display = q.mode === 'motif' ? '' : 'none';
+    if (q.mode === 'motif') this.renderMotifPills();
+
+    if (q.mode === 'single' || q.mode === 'motif') {
+      area.innerHTML = `
+        <div class="piano-frame">
+          <div class="piano-felt"></div>
+          <div class="piano-keys">
+            ${WHITE_KEYS.map(n => `<button class="wkey" data-midi="${n.midi}"><b>${n.name}</b><small>${n.key}</small></button>`).join('')}
+            ${BLACK_KEYS.map(b => `<button class="bkey" data-midi="${b.midi}" style="left:${b.left}%">${b.key}</button>`).join('')}
+          </div>
+        </div>`;
+      area.querySelectorAll('.wkey, .bkey').forEach(btn => {
+        btn.addEventListener('click', e => this.handlePianoInput(+btn.dataset.midi, btn, e));
+      });
+    } else {
+      const dict = q.mode === 'interval' ? INTERVALS : CHORDS;
+      const cols = q.options.length >= 5 ? 'cols-3' : '';
+      area.innerHTML = `
+        <div class="choice-grid ${cols}">
+          ${q.options.map((id, i) => `<button class="choice-btn" data-val="${id}"><span class="kbd">${i + 1}</span><b>${dict[id].name}</b><span>${dict[id].en}</span></button>`).join('')}
+        </div>`;
+      area.querySelectorAll('.choice-btn').forEach(btn => btn.addEventListener('click', e => this.handleChoice(btn.dataset.val, btn, e)));
+    }
+  },
+
+  renderMotifPills(state = '') {
+    const q = this.currentQ; if (!q || q.mode !== 'motif') return;
+    $('#motif-bar').innerHTML = q.answer.map((_, i) => {
+      const m = this.motifInput[i];
+      return `<span class="motif-pill ${state || (m ? 'filled' : '')}">${m ? noteName(m) : i + 1}</span>`;
+    }).join('');
+  },
+
+  handlePianoInput(midi, btnEl, ev) {
+    if (this.locked) return;
+    AudioEngine.playNote(midi, 0, 0.9, 0.34);
+    const q = this.currentQ;
+    if (q.mode === 'single') {
+      const ok = midi === q.answer;
+      if (btnEl) btnEl.classList.add(ok ? 'ok' : 'miss');
+      if (!ok) document.querySelector(`[data-midi="${q.answer}"]`)?.classList.add('ok');
+      this.resolveAnswer(ok, ev);
+    } else if (q.mode === 'motif') {
+      this.motifInput.push(midi); this.renderMotifPills();
+      if (this.motifInput.length === q.answer.length) {
+        const ok = this.motifInput.every((m, i) => m === q.answer[i]);
+        this.renderMotifPills(ok ? 'ok' : 'miss');
+        this.resolveAnswer(ok, ev);
+      }
+    }
+  },
+
+  handleChoice(val, btnEl, ev) {
+    if (this.locked) return;
+    const ok = val === this.currentQ.answer;
+    if (btnEl) btnEl.classList.add(ok ? 'ok' : 'miss');
+    if (!ok) document.querySelector(`.choice-btn[data-val="${this.currentQ.answer}"]`)?.classList.add('ok');
+    this.resolveAnswer(ok, ev);
+  },
+
+  resolveAnswer(ok, ev, isTimeout = false) {
+    this.locked = true;
+    const q = this.currentQ, card = $('#stage-card'), pop = $('#float-pop');
+    const rx = ev?.clientX || window.innerWidth / 2, ry = ev?.clientY || window.innerHeight * 0.7;
+    FX.spawnClick(rx, ry, ok);
+
+    card.classList.remove('shake-ok', 'shake-miss');
+    void card.offsetWidth;
+
+    if (ok) {
+      this.combo++; this.maxCombo = Math.max(this.maxCombo, this.combo); this.correctCount++;
+      const elapsed = (performance.now() - this.qStartT) / 1000;
+      const tierMult = this.combo >= 10 ? 3 : this.combo >= 5 ? 2 : 1;
+
+      let jLabel = 'GREAT', jCls = 'great', jMult = 1.0;
+      if (!this.replayed && elapsed < (q.mode === 'motif' ? 4.8 : 2.8)) {
+        jLabel = 'PERFECT'; jCls = 'perfect'; jMult = 1.5; this.perfectCount++;
+        Meta.data.quests.perf++;
+      } else if (this.replayed || elapsed >= 5.5) {
+        jLabel = 'GOOD'; jCls = 'good'; jMult = 0.7;
+      }
+
+      const pts = Math.round((100 + Math.min(this.combo * 12, 120)) * jMult * tierMult);
+      this.score += pts;
+
+      if (this.combo === 5) { Meta.data.quests.fever++; Bg3D.burst(1); toast('🔥 FEVER ×2 발동!', 1400); }
+      if (this.combo === 10) { Bg3D.burst(2); toast('⚡ OVERDRIVE ×3 성운 폭풍!', 1600); }
+      Bg3D.tier = this.combo >= 10 ? 2 : this.combo >= 5 ? 1 : 0;
+      card.classList.toggle('fever', Bg3D.tier === 1);
+      card.classList.toggle('overdrive', Bg3D.tier === 2);
+      card.classList.add('shake-ok');
+
+      if (this.type === 'rush') { this.timeLeft = Math.min(60, this.timeLeft + 3); }
+      AudioEngine.playCorrect(this.combo);
+      pop.textContent = `+${pts} ${jLabel}${tierMult > 1 ? ` ×${tierMult}` : ''}`;
+      pop.className = `float-pop ${jCls} anim`;
+      renderStaff(q.notes, '#8fc19b', true, q.label);
+    } else {
+      this.combo = 0; Bg3D.tier = 0;
+      card.classList.remove('fever', 'overdrive');
+      card.classList.add('shake-miss');
+      AudioEngine.playMiss();
+      pop.textContent = isTimeout ? 'TIME OVER' : 'MISS';
+      pop.className = 'float-pop miss anim';
+      renderStaff(q.notes, '#de7878', true, q.label);
+      if (this.type === 'rush') this.timeLeft = Math.max(0, this.timeLeft - 3);
+      else if (this.heartMode === 'challenge') this.lives--;
+    }
+
+    Meta.save();
+    $('#tip-bar').textContent = q.tip;
+    this.qIndex++;
+    this.updateHUD();
+
+    setTimeout(() => {
+      if (this.type === 'rush' && this.timeLeft <= 0) return;
+      if (this.type === 'story' && this.heartMode === 'challenge' && this.lives <= 0) this.finishRun(false);
+      else this.nextQuestion();
+    }, ok ? 1050 : 1850);
+  },
+
+  useSkill(name) {
+    if (this.locked || !this.currentQ || this.skills[name] <= 0) return;
+    this.skills[name]--;
+    this.syncSkillsUI();
+    const q = this.currentQ;
+    if (name === 'ref') {
+      AudioEngine.playNote(60, 0, 1.5, 0.42);
+      toast('기준음 도(C4)를 울렸습니다', 1200);
+    } else if (name === 'slow') {
+      this.playCurrent(true);
+      toast('음을 천천히 분해해 들려드립니다', 1200);
+    } else if (name === 'filter') {
+      if (q.mode === 'single' || q.mode === 'motif') {
+        const target = q.mode === 'single' ? q.answer : q.answer[this.motifInput.length] || q.answer[0];
+        document.querySelectorAll('[data-midi]').forEach(el => {
+          if (Math.abs(+el.dataset.midi - target) <= 2) el.classList.add('hint-zone');
+        });
+        toast('정답이 포함된 건반 구역을 빛으로 표시했어요!', 1600);
+      } else {
+        const wrongs = [...document.querySelectorAll('.choice-btn')].filter(b => b.dataset.val !== q.answer && !b.classList.contains('eliminated'));
+        wrongs.sort(() => Math.random() - 0.5).slice(0, Math.ceil(wrongs.length / 2)).forEach(b => b.classList.add('eliminated'));
+        toast('오답 선택지 절반을 제거했어요!', 1400);
+      }
+    }
+  },
+
+  syncSkillsUI() {
+    $('#sk-ref-n').textContent = this.skills.ref; $('#sk-ref').disabled = this.skills.ref <= 0;
+    $('#sk-slow-n').textContent = this.skills.slow; $('#sk-slow').disabled = this.skills.slow <= 0;
+    $('#sk-filter-n').textContent = this.skills.filter; $('#sk-filter').disabled = this.skills.filter <= 0;
+  },
+
+  updateHUD() {
+    $('#hud-score').textContent = this.score.toLocaleString('ko-KR');
+    const cEl = $('#hud-combo');
+    cEl.textContent = this.combo >= 10 ? `${this.combo} MAX` : this.combo >= 5 ? `${this.combo} FVR` : this.combo;
+    cEl.className = 'num ' + (this.combo >= 10 ? 'overdrive' : this.combo >= 5 ? 'fever' : '');
+    if (this.combo > 0) { cEl.classList.remove('bounce'); void cEl.offsetWidth; cEl.classList.add('bounce'); }
+
+    $('#hud-progress').textContent = this.type === 'story' ? `${Math.min(this.qIndex + (this.locked ? 0 : 1), this.totalQ)} / ${this.totalQ}` : `${this.correctCount}곡`;
+
+    if (this.type === 'rush') {
+      $('#play-lives').innerHTML = `<span style="font-size:11px;color:var(--gold2)">⚡ RUSH</span>`;
+    } else if (this.heartMode === 'practice') {
+      $('#play-lives').innerHTML = `<span style="font-size:11px;color:var(--sage)">연습 ∞</span>`;
+    } else {
+      $('#play-lives').innerHTML = [0, 1, 2].map(i => `<i class="heart-crystal ${i >= this.lives ? 'lost' : ''}"></i>`).join('');
+    }
+  },
+
+  finishRun(completed) {
+    clearInterval(this.timerId);
+    const acc = this.qIndex ? Math.round((this.correctCount / this.qIndex) * 100) : 0;
+    const stars = !completed ? 0 : acc >= 90 ? 3 : acc >= 70 ? 2 : 1;
+    const rank = acc >= 92 ? 'S' : acc >= 78 ? 'A' : acc >= 60 ? 'B' : 'C';
+
+    const expGain = Math.round(this.correctCount * 12 + this.perfectCount * 8 + (stars === 3 ? 30 : 0));
+    const dustGain = stars * 8 + (this.type === 'rush' ? Math.floor(this.score / 250) : 0);
+
+    if (this.type === 'story' && stars > 0) {
+      Meta.data.stars[this.stage.id] = Math.max(Meta.data.stars[this.stage.id] || 0, stars);
+      Meta.data.best[this.stage.id] = Math.max(Meta.data.best[this.stage.id] || 0, this.score);
+      if (stars === 3) Meta.data.quests.threeStar++;
+    } else if (this.type === 'rush') {
+      if (this.score > (Meta.data.rushBest || 0)) {
+        Meta.data.rushBest = this.score;
+        toast('🏆 ENDLESS RUSH 최고 기록 갱신!', 2600);
+      }
+    }
+    Meta.data.stardust += dustGain;
+    Meta.addExp(expGain);
+
+    this.lastResult = {
+      title: this.type === 'story' ? `Stage ${this.stage.id} · ${this.stage.title}` : '⚡ ENDLESS RUSH (60s)',
+      score: this.score, rank, acc, maxCombo: this.maxCombo, perfect: this.perfectCount, stars, expGain, dustGain
+    };
+    showResultModal();
+  }
+};
+
+/* =====================================================================
+   10.5. 3 REAL-TIME ARCADE MODES ENGINE
+   ===================================================================== */
+const RESTORE_SONGS = {
+  twinkle: {
+    name: '반짝반짝 작은 별 (모차르트)',
+    bpm: 104,
+    notes: [60,60,67,67,69,69,67, 65,65,64,64,62,62,60, 67,67,65,65,64,64,62, 67,67,65,65,64,64,62, 60,60,67,67,69,69,67, 65,65,64,64,62,62,60]
+  },
+  ode: {
+    name: '환희의 송가 (베토벤)',
+    bpm: 108,
+    notes: [64,64,65,67, 67,65,64,62, 60,60,62,64, 64,62,62, 64,64,65,67, 67,65,64,62, 60,60,62,64, 62,60,60]
+  },
+  canon: {
+    name: '캐논 선율 (파헬벨)',
+    bpm: 92,
+    notes: [72,71,69,67, 65,64,65,67, 64,67,72,71, 69,67,65,64, 62,65,64,62, 60,64,67,72]
+  }
+};
+
+const Arcade = {
+  active: false, mode: 'jam', songKey: 'twinkle',
+  raf: 0, lastT: 0, cv: null, g: null, W: 600, H: 240, dpr: 1,
+  score: 0, combo: 0, maxCombo: 0, lives: 3, hits: 0, total: 0, perfects: 0,
+  particles: [], lasers: [],
+
+  jam: {
+    bpm: 96, beatDur: 0.625, elapsed: 0, lastStep: -1, round: 1, maxRounds: 8,
+    call: [], input: [], phase: 'listen', evaluated: false, pulse: 0
+  },
+  def: {
+    wave: 1, orbs: [], spawnTimer: 0, killed: 0, nextWaveAt: 6, corePulse: 0, flashRed: 0
+  },
+  res: {
+    items: [], scrollX: 0, speed: 120, activeItem: null, slowLeft: 0, repaired: 0, totalCorrupt: 0
+  },
+
+  mountPiano() {
+    const area = $('#arc-piano-area');
+    area.innerHTML = `
+      <div class="piano-frame">
+        <div class="piano-felt"></div>
+        <div class="piano-keys">
+          ${WHITE_KEYS.map(n => `<button class="wkey" data-arc-midi="${n.midi}"><b>${n.name}</b><small>${n.key}</small></button>`).join('')}
+          ${BLACK_KEYS.map(b => `<button class="bkey" data-arc-midi="${b.midi}" style="left:${b.left}%">${b.key}</button>`).join('')}
+        </div>
+      </div>`;
+    area.querySelectorAll('[data-arc-midi]').forEach(btn => {
+      btn.addEventListener('click', e => this.onKey(+btn.dataset.arcMidi, btn, e));
+    });
+  },
+
+  start(mode) {
+    AudioEngine.unlock();
+    AudioEngine.stopBgm();
+    this.stop();
+    this.mode = mode; this.active = true;
+    this.score = 0; this.combo = 0; this.maxCombo = 0; this.lives = 3;
+    this.hits = 0; this.total = 0; this.perfects = 0;
+    this.particles = []; this.lasers = [];
+    Bg3D.tier = 0;
+
+    this.mountPiano();
+    openScreen('arcade');
+
+    this.cv = $('#arcade-canvas');
+    this.g = this.cv.getContext('2d');
+    this.resize();
+
+    if (mode === 'jam') this.initJam();
+    else if (mode === 'defense') this.initDefense();
+    else this.initRestore();
+
+    this.updateHUD();
+    this.lastT = performance.now();
+    this.raf = requestAnimationFrame(t => this.loop(t));
+  },
+
+  stop() {
+    this.active = false;
+    cancelAnimationFrame(this.raf);
+  },
+
+  resize() {
+    if (!this.cv) return;
+    const r = $('#arc-stage-box').getBoundingClientRect();
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.W = Math.max(300, r.width); this.H = Math.max(180, r.height);
+    this.cv.width = Math.round(this.W * this.dpr);
+    this.cv.height = Math.round(this.H * this.dpr);
+  },
+
+  popText(text, cls = 'perfect') {
+    const el = $('#arc-float-pop');
+    el.textContent = text;
+    el.className = `float-pop ${cls}`;
+    void el.offsetWidth;
+    el.classList.add('anim');
+  },
+
+  spawnBurst(x, y, col = '#f5df9f', count = 18) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 190;
+      this.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, col, r: 2 + Math.random() * 3 });
+    }
+  },
+
+  updateHUD() {
+    $('#arc-score').textContent = this.score.toLocaleString('ko-KR');
+    const cEl = $('#arc-combo');
+    cEl.textContent = this.combo >= 8 ? `${this.combo} MAX` : this.combo >= 4 ? `${this.combo} FVR` : this.combo;
+    cEl.className = 'num ' + (this.combo >= 8 ? 'overdrive' : this.combo >= 4 ? 'fever' : '');
+    $('#arc-lives').innerHTML = [0, 1, 2].map(i => `<i class="heart-crystal ${i >= this.lives ? 'lost' : ''}"></i>`).join('');
+
+    if (this.mode === 'jam') {
+      $('#arc-prog').textContent = `${Math.min(this.jam.round, this.jam.maxRounds)} / ${this.jam.maxRounds}`;
+      $('#arc-extra').textContent = `${this.jam.bpm}`;
+      const layers = [
+        { name: 'DRUMS', on: true },
+        { name: 'BASS', on: this.combo >= 2 },
+        { name: 'CHORDS', on: this.combo >= 4 },
+        { name: 'STRINGS', on: this.combo >= 6 }
+      ];
+      $('#arc-layers').innerHTML = layers.map(l => `<span class="arc-layer-tag ${l.on ? 'on' : ''}">${l.name}</span>`).join('');
+    } else if (this.mode === 'defense') {
+      $('#arc-prog').textContent = `WAVE ${this.def.wave}`;
+      $('#arc-extra').textContent = `${this.def.killed}격추`;
+      $('#arc-layers').innerHTML = `<span class="arc-layer-tag on">SHIELD ${this.lives}/3</span>`;
+    } else {
+      const pct = this.res.totalCorrupt ? Math.round((this.res.repaired / this.res.totalCorrupt) * 100) : 100;
+      $('#arc-prog').textContent = `${this.res.repaired} / ${this.res.totalCorrupt}`;
+      $('#arc-extra').textContent = `${pct}%`;
+      $('#arc-layers').innerHTML = `<span class="arc-layer-tag on">${RESTORE_SONGS[this.songKey].name.split(' ')[0]}</span>`;
+    }
+  },
+
+  initJam() {
+    $('#arc-eyebrow').textContent = 'MODE 01 · RHYTHM CALL & RESPONSE';
+    $('#arc-title').textContent = '🎵 비트 잼 : 콜 앤 리스폰스';
+    $('#arc-prog-label').textContent = 'ROUND';
+    $('#arc-extra-label').textContent = 'BPM';
+    $('#arc-tip').textContent = '1~4박에 들리는 선율을 기억했다가, 5~8박(YOUR TURN)에 똑같이 받아치세요!';
+    this.jam = { bpm: 96, beatDur: 60 / 96, elapsed: 0, lastStep: -1, round: 1, maxRounds: 8, call: [], input: [], phase: 'listen', evaluated: false, pulse: 0 };
+    this.makeJamCall();
+  },
+
+  makeJamCall() {
+    const r = this.jam.round;
+    const pool = r <= 2 ? [60, 64, 67] : r <= 5 ? [60, 62, 64, 65, 67] : [60, 62, 64, 65, 67, 69, 71, 72];
+    const len = r <= 2 ? 2 : r <= 5 ? 3 : 4;
+    const seq = [];
+    for (let i = 0; i < len; i++) seq.push(pool[Math.floor(Math.random() * pool.length)]);
+    this.jam.call = seq;
+    this.jam.input = [];
+    this.jam.evaluated = false;
+  },
+
+  tickJam(dt) {
+    const J = this.jam;
+    J.elapsed += dt;
+    J.pulse *= 0.9;
+    const step = Math.floor(J.elapsed / J.beatDur);
+    if (step !== J.lastStep) {
+      J.lastStep = step;
+      const b = step % 8;
+      J.pulse = 1;
+
+      if (b % 4 === 0 || b % 4 === 2) AudioEngine.playKick(0, 0.36);
+      if (b % 4 === 1 || b % 4 === 3) AudioEngine.playSnare(0, 0.14);
+      AudioEngine.playHat(0, 0.05);
+      AudioEngine.playHat(J.beatDur * 0.5, 0.035);
+
+      const prog = [48, 45, 41, 43];
+      const root = prog[Math.floor(step / 8) % prog.length];
+      if (this.combo >= 2 && (b % 4 === 0 || b % 4 === 2)) AudioEngine.playBass(root, 0, J.beatDur * 0.9, 0.22);
+      if (this.combo >= 4 && b % 4 === 0) [root + 12, root + 16, root + 19].forEach(m => AudioEngine.playNote(m, 0, J.beatDur * 2.2, 0.09, null, 'rhodes'));
+      if (this.combo >= 6 && b % 4 === 0) AudioEngine.playNote(root + 24, 0, J.beatDur * 3.5, 0.07, null, 'harp');
+
+      if (b === 0) {
+        if (step > 0 && !J.evaluated) this.finishJamTurn(false, 'TIME OVER');
+        if (J.round > J.maxRounds || this.lives <= 0) { this.finishArcade(this.lives > 0); return; }
+        if (step > 0) this.makeJamCall();
+        J.phase = 'listen';
+        const pill = $('#arc-phase-pill');
+        pill.textContent = `👂 LISTEN · ${J.call.length}음을 들으세요`;
+        pill.className = 'arc-phase-pill';
+      }
+      if (b < 4 && b < J.call.length) {
+        AudioEngine.playNote(J.call[b], 0, J.beatDur * 0.9, 0.42);
+        this.spawnBurst(this.W * (0.2 + b * 0.18), this.H * 0.52, '#f5df9f', 10);
+      }
+      if (b === 4) {
+        J.phase = 'play';
+        const pill = $('#arc-phase-pill');
+        pill.textContent = `🎹 YOUR TURN · 똑같이 연주하세요!`;
+        pill.className = 'arc-phase-pill play';
+      }
+    }
+  },
+
+  finishJamTurn(ok, customMsg = '') {
+    const J = this.jam;
+    J.evaluated = true; this.total++;
+    if (ok) {
+      this.hits++; this.combo++; this.perfects++;
+      this.maxCombo = Math.max(this.maxCombo, this.combo);
+      const mult = this.combo >= 6 ? 3 : this.combo >= 3 ? 2 : 1;
+      const pts = 180 * mult;
+      this.score += pts;
+      Bg3D.tier = this.combo >= 6 ? 2 : this.combo >= 3 ? 1 : 0;
+      AudioEngine.playCorrect(this.combo);
+      this.popText(`+${pts} GROOVE!${mult > 1 ? ` ×${mult}` : ''}`, 'perfect');
+      this.spawnBurst(this.W / 2, this.H / 2, '#8fc19b', 24);
+    } else {
+      this.combo = 0; Bg3D.tier = 0; this.lives--;
+      AudioEngine.playMiss();
+      this.popText(customMsg || `정답: ${J.call.map(noteName).join('-')}`, 'miss');
+    }
+    J.round++;
+    this.updateHUD();
+  },
+
+  drawJam() {
+    const { g, W, H } = this, J = this.jam;
+    const b = Math.max(0, J.lastStep) % 8;
+    const cx = W / 2, cy = H * 0.54;
+
+    const rad = 36 + J.pulse * 18 + this.combo * 2;
+    g.strokeStyle = J.phase === 'play' ? 'rgba(143,193,155,0.65)' : 'rgba(245,223,159,0.55)';
+    g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.stroke();
+
+    const stepW = (W - 80) / 8;
+    for (let i = 0; i < 8; i++) {
+      const x = 40 + stepW * (i + 0.5), y = H * 0.82;
+      const isListen = i < 4, isCur = i === b;
+      g.fillStyle = isCur ? (isListen ? '#f5df9f' : '#8fc19b') : (isListen ? 'rgba(214,189,134,0.22)' : 'rgba(143,193,155,0.18)');
+      g.beginPath(); g.arc(x, y, isCur ? 11 : 6, 0, Math.PI * 2); g.fill();
+      if (i === 4) {
+        g.strokeStyle = 'rgba(235,229,214,0.25)'; g.beginPath(); g.moveTo(x - stepW / 2, y - 16); g.lineTo(x - stepW / 2, y + 16); g.stroke();
+      }
+    }
+
+    const slots = J.call.length;
+    const gap = Math.min(82, (W - 120) / Math.max(1, slots));
+    for (let i = 0; i < slots; i++) {
+      const sx = cx + (i - (slots - 1) / 2) * gap, sy = H * 0.48;
+      const heard = J.phase === 'play' || b >= i;
+      const played = J.input[i];
+      g.fillStyle = played ? 'rgba(143,193,155,0.24)' : heard ? 'rgba(245,223,159,0.14)' : 'rgba(255,255,255,0.04)';
+      g.strokeStyle = played ? '#8fc19b' : heard ? '#f5df9f' : 'rgba(235,229,214,0.2)';
+      g.lineWidth = 1.6;
+      g.beginPath(); g.arc(sx, sy, 24, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = played ? '#8fc19b' : '#f5df9f';
+      g.font = '600 15px "Noto Serif KR", serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(played ? noteName(played) : (J.evaluated ? noteName(J.call[i]) : (heard ? '♪' : '·')), sx, sy + 1);
+    }
+  },
+
+  initDefense() {
+    $('#arc-eyebrow').textContent = 'MODE 02 · REAL-TIME ACOUSTIC DEFENSE';
+    $('#arc-title').textContent = '☄️ 음파 디펜스 : 코어 수호전';
+    $('#arc-prog-label').textContent = 'WAVE';
+    $('#arc-extra-label').textContent = 'DESTROYED';
+    $('#arc-tip').textContent = '조준된 황금 혜성의 음을 듣고 건반으로 격추하세요! (Space: 조준 혜성 소리 듣기)';
+    $('#arc-phase-pill').textContent = '☄️ WAVE 1 · 방어 개시!';
+    $('#arc-phase-pill').className = 'arc-phase-pill play';
+    this.def = { wave: 1, orbs: [], spawnTimer: 0.4, killed: 0, nextWaveAt: 5, corePulse: 0, flashRed: 0 };
+  },
+
+  spawnOrb() {
+    const w = this.def.wave;
+    const pool = w === 1 ? [60, 64, 67] : w === 2 ? [60, 62, 64, 65, 67] : w === 3 ? [60, 62, 64, 65, 67, 69, 71, 72] : ALL_NOTES.map(n => n.midi);
+    const midi = pool[Math.floor(Math.random() * pool.length)];
+    const ang = Math.random() * Math.PI * 2;
+    const dist = Math.max(this.W, this.H) * 0.56;
+    const speed = 26 + w * 6 + Math.random() * 8;
+    this.def.orbs.push({
+      midi, x: this.W / 2 + Math.cos(ang) * dist, y: this.H / 2 + Math.sin(ang) * dist,
+      speed, r: 17, pulse: 1, pingT: 0
+    });
+    AudioEngine.playNote(midi, 0, 1.0, 0.36);
+  },
+
+  closestOrb() {
+    const cx = this.W / 2, cy = this.H / 2;
+    let best = null, minD = Infinity;
+    for (const o of this.def.orbs) {
+      const d = Math.hypot(o.x - cx, o.y - cy);
+      if (d < minD) { minD = d; best = o; }
+    }
+    return best;
+  },
+
+  tickDefense(dt) {
+    const D = this.def, cx = this.W / 2, cy = this.H / 2;
+    D.corePulse *= 0.9; D.flashRed *= 0.9;
+    D.spawnTimer -= dt;
+    if (D.spawnTimer <= 0 && D.orbs.length < Math.min(4, 1 + D.wave)) {
+      this.spawnOrb();
+      D.spawnTimer = Math.max(1.5, 3.1 - D.wave * 0.28);
+    }
+
+    for (let i = D.orbs.length - 1; i >= 0; i--) {
+      const o = D.orbs[i];
+      const dx = cx - o.x, dy = cy - o.y, dist = Math.hypot(dx, dy) || 1;
+      o.x += (dx / dist) * o.speed * dt;
+      o.y += (dy / dist) * o.speed * dt;
+      o.pulse = Math.max(0, o.pulse - dt * 1.4);
+      o.pingT += dt;
+      if (o === this.closestOrb() && o.pingT > 2.8) {
+        o.pingT = 0; o.pulse = 1;
+        AudioEngine.playNote(o.midi, 0, 0.85, 0.32);
+      }
+
+      if (dist < 30) {
+        D.orbs.splice(i, 1);
+        this.lives--; this.combo = 0; Bg3D.tier = 0; D.flashRed = 1;
+        AudioEngine.playMiss();
+        this.popText(`코어 피격! (${noteName(o.midi)})`, 'miss');
+        this.spawnBurst(cx, cy, '#de7878', 22);
+        this.updateHUD();
+        if (this.lives <= 0) { this.finishArcade(false); return; }
+      }
+    }
+  },
+
+  drawDefense() {
+    const { g, W, H } = this, D = this.def, cx = W / 2, cy = H / 2;
+    if (D.flashRed > 0.05) {
+      g.fillStyle = `rgba(222,120,120,${D.flashRed * 0.22})`; g.fillRect(0, 0, W, H);
+    }
+    g.strokeStyle = 'rgba(214,189,134,0.12)'; g.lineWidth = 1;
+    [55, 110, 165].forEach(r => { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); });
+
+    const cr = 24 + D.corePulse * 10;
+    const gr = g.createRadialGradient(cx, cy, 4, cx, cy, cr * 1.9);
+    gr.addColorStop(0, 'rgba(245,223,159,0.95)'); gr.addColorStop(1, 'rgba(214,189,134,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, cr * 1.9, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#080a10'; g.font = '20px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('𝄞', cx, cy + 1);
+
+    for (let i = this.lasers.length - 1; i >= 0; i--) {
+      const l = this.lasers[i]; l.life -= 0.08;
+      if (l.life <= 0) { this.lasers.splice(i, 1); continue; }
+      g.strokeStyle = `rgba(245,223,159,${l.life})`; g.lineWidth = 4 * l.life;
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(l.x, l.y); g.stroke();
+    }
+
+    const target = this.closestOrb();
+    for (const o of D.orbs) {
+      const isT = o === target;
+      g.strokeStyle = isT ? '#f5df9f' : 'rgba(138,184,214,0.6)';
+      g.lineWidth = isT ? 2.2 : 1.2;
+      g.fillStyle = isT ? 'rgba(245,223,159,0.22)' : 'rgba(138,184,214,0.14)';
+      g.beginPath(); g.arc(o.x, o.y, o.r + o.pulse * 8, 0, Math.PI * 2); g.fill(); g.stroke();
+      if (isT) {
+        g.setLineDash([4, 4]);
+        g.beginPath(); g.arc(o.x, o.y, o.r + 9, 0, Math.PI * 2); g.stroke();
+        g.setLineDash([]);
+      }
+      g.fillStyle = '#fff9e6'; g.font = '15px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('♪', o.x, o.y + 1);
+    }
+  },
+
+  initRestore() {
+    const song = RESTORE_SONGS[this.songKey] || RESTORE_SONGS.twinkle;
+    $('#arc-eyebrow').textContent = 'MODE 03 · FAMOUS MELODY RESTORATION';
+    $('#arc-title').textContent = `✨ 명곡 복원 : ${song.name}`;
+    $('#arc-prog-label').textContent = 'RESTORED';
+    $('#arc-extra-label').textContent = 'RATE';
+    $('#arc-tip').textContent = '붉은 오염 음표가 조율선에 닿으면 시간이 느려집니다! 원래 올바른 음을 눌러 복원하세요.';
+    $('#arc-phase-pill').textContent = '✨ 명곡 감상 · 오염 음표 대기 중';
+    $('#arc-phase-pill').className = 'arc-phase-pill';
+
+    const gap = 82;
+    const corruptIdx = new Set();
+    for (let i = 2; i < song.notes.length - 1; i += 4) {
+      const pick = i + (Math.random() < 0.5 ? 0 : 1);
+      if (pick < song.notes.length) corruptIdx.add(pick);
+    }
+    const items = song.notes.map((midi, i) => {
+      const isCorrupt = corruptIdx.has(i);
+      const shift = Math.random() < 0.5 ? 1 : -1;
+      return {
+        midi, x: this.W * 0.55 + i * gap,
+        corrupt: isCorrupt, wrongMidi: clamp(midi + shift, 60, 72),
+        played: false, state: isCorrupt ? 'corrupt' : 'pure'
+      };
+    });
+    this.res = { items, scrollX: 0, speed: (song.bpm / 60) * gap * 0.9, activeItem: null, slowLeft: 0, repaired: 0, totalCorrupt: corruptIdx.size };
+    this.total = corruptIdx.size;
+  },
+
+  tickRestore(dt) {
+    const R = this.res, playheadX = this.W * 0.28;
+    if (R.activeItem) {
+      R.slowLeft -= dt;
+      if (R.slowLeft <= 0) {
+        R.activeItem.state = 'missed';
+        R.activeItem = null;
+        this.lives--; this.combo = 0; Bg3D.tier = 0;
+        AudioEngine.playMiss();
+        this.popText('복원 실패! (시간 초과)', 'miss');
+        $('#arc-phase-pill').textContent = '✨ 명곡 재생 재개';
+        $('#arc-phase-pill').className = 'arc-phase-pill';
+        this.updateHUD();
+        if (this.lives <= 0) { this.finishArcade(false); return; }
+      }
+      return;
+    }
+
+    R.scrollX += R.speed * dt;
+    let allDone = true;
+    for (const it of R.items) {
+      const sx = it.x - R.scrollX;
+      if (sx > -40) allDone = false;
+      if (!it.played && sx <= playheadX) {
+        it.played = true;
+        if (it.corrupt) {
+          R.activeItem = it; R.slowLeft = 5.5;
+          AudioEngine.playSourNote(it.wrongMidi, 0.7);
+          const pill = $('#arc-phase-pill');
+          pill.textContent = `🚨 오염 음표 감지! 올바른 음을 누르세요 (${R.slowLeft.toFixed(1)}s)`;
+          pill.className = 'arc-phase-pill alert';
+          $('#arc-tip').textContent = `삐끗한 음이 들렸어요! 원래 멜로디의 올바른 건반을 눌러 조율하세요 (힌트: ${it.wrongMidi > it.midi ? '조금 더 낮은 음' : '조금 더 높은 음'})`;
+        } else {
+          AudioEngine.playNote(it.midi, 0, 0.55, 0.34);
+          this.spawnBurst(playheadX, this.noteY(it.midi), '#f5df9f', 6);
+        }
+      }
+    }
+    if (allDone) this.finishArcade(true);
+  },
+
+  noteY(midi) {
+    const norm = clamp((midi - 60) / 12, 0, 1);
+    return this.H * (0.78 - norm * 0.5);
+  },
+
+  drawRestore() {
+    const { g, W, H } = this, R = this.res, playheadX = W * 0.28;
+    g.strokeStyle = 'rgba(235,229,214,0.16)'; g.lineWidth = 1;
+    for (let i = 0; i < 5; i++) {
+      const y = H * (0.3 + i * 0.11);
+      g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+    }
+
+    g.strokeStyle = R.activeItem ? '#de7878' : 'rgba(245,223,159,0.75)';
+    g.lineWidth = R.activeItem ? 3 : 2;
+    g.beginPath(); g.moveTo(playheadX, 34); g.lineTo(playheadX, H - 18); g.stroke();
+
+    if (R.activeItem) {
+      $('#arc-phase-pill').textContent = `🚨 오염 음표 감지! 올바른 음을 누르세요 (${Math.max(0, R.slowLeft).toFixed(1)}s)`;
+    }
+
+    g.strokeStyle = 'rgba(214,189,134,0.28)'; g.lineWidth = 2; g.beginPath();
+    R.items.forEach((it, i) => {
+      const sx = it.x - R.scrollX, sy = this.noteY(it.state === 'corrupt' ? it.wrongMidi : it.midi);
+      i === 0 ? g.moveTo(sx, sy) : g.lineTo(sx, sy);
+    });
+    g.stroke();
+
+    for (const it of R.items) {
+      const sx = it.x - R.scrollX;
+      if (sx < -30 || sx > W + 30) continue;
+      const sy = this.noteY(it.state === 'corrupt' ? it.wrongMidi : it.midi);
+      const isBad = it.state === 'corrupt' || it.state === 'missed';
+      const col = it.state === 'fixed' ? '#8fc19b' : isBad ? '#de7878' : '#f5df9f';
+      g.fillStyle = col;
+      g.beginPath(); g.arc(sx, sy, it === R.activeItem ? 15 : 10, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#080a10'; g.font = '600 10px "Noto Sans KR", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(isBad ? '?' : noteName(it.midi), sx, sy + 0.5);
+    }
+  },
+
+  onKey(midi, btnEl, ev) {
+    if (!this.active) return;
+    AudioEngine.playNote(midi, 0, 0.7, 0.34);
+    const rx = ev?.clientX || window.innerWidth / 2, ry = ev?.clientY || window.innerHeight * 0.72;
+
+    if (this.mode === 'jam') {
+      const J = this.jam;
+      if (J.phase !== 'play' || J.evaluated) return;
+      const idx = J.input.length;
+      const ok = midi === J.call[idx];
+      J.input.push(midi);
+      FX.spawnClick(rx, ry, ok);
+      if (btnEl) { btnEl.classList.add(ok ? 'ok' : 'miss'); setTimeout(() => btnEl.classList.remove('ok', 'miss'), 260); }
+      if (!ok) { this.finishJamTurn(false, `MISS! (${noteName(J.call[idx])})`); return; }
+      if (J.input.length === J.call.length) this.finishJamTurn(true);
+    } else if (this.mode === 'defense') {
+      const D = this.def;
+      const hitIdx = D.orbs.findIndex(o => o.midi === midi);
+      if (hitIdx >= 0) {
+        const o = D.orbs.splice(hitIdx, 1)[0];
+        this.lasers.push({ x: o.x, y: o.y, life: 1 });
+        this.spawnBurst(o.x, o.y, '#f5df9f', 24);
+        D.corePulse = 1; D.killed++; this.hits++; this.total++; this.combo++; this.perfects++;
+        this.maxCombo = Math.max(this.maxCombo, this.combo);
+        const mult = this.combo >= 8 ? 3 : this.combo >= 4 ? 2 : 1;
+        const pts = 140 * mult;
+        this.score += pts;
+        Bg3D.tier = this.combo >= 8 ? 2 : this.combo >= 4 ? 1 : 0;
+        AudioEngine.playLaser();
+        FX.spawnClick(rx, ry, true);
+        this.popText(`+${pts} HIT! ${noteName(midi)}`, 'perfect');
+        if (D.killed >= D.nextWaveAt) {
+          D.wave++; D.nextWaveAt += 6;
+          $('#arc-phase-pill').textContent = `☄️ WAVE ${D.wave} · 속도 상승!`;
+          toast(`☄️ WAVE ${D.wave} 진입! 더 다양한 음이 날아옵니다`, 1600);
+        }
+        if (btnEl) { btnEl.classList.add('ok'); setTimeout(() => btnEl.classList.remove('ok'), 220); }
+      } else {
+        this.combo = 0; Bg3D.tier = 0; this.total++;
+        AudioEngine.playMiss(); FX.spawnClick(rx, ry, false);
+        this.popText('MISS!', 'miss');
+        if (btnEl) { btnEl.classList.add('miss'); setTimeout(() => btnEl.classList.remove('miss'), 240); }
+      }
+      this.updateHUD();
+    } else if (this.mode === 'restore') {
+      const R = this.res;
+      if (!R.activeItem) return;
+      const ok = midi === R.activeItem.midi;
+      FX.spawnClick(rx, ry, ok);
+      if (ok) {
+        R.activeItem.state = 'fixed';
+        R.repaired++; this.hits++; this.combo++; this.perfects++;
+        this.maxCombo = Math.max(this.maxCombo, this.combo);
+        const pts = 220 * (this.combo >= 4 ? 2 : 1);
+        this.score += pts;
+        Bg3D.tier = this.combo >= 4 ? 1 : 0;
+        this.spawnBurst(this.W * 0.28, this.noteY(midi), '#8fc19b', 24);
+        AudioEngine.playCorrect(this.combo);
+        this.popText(`+${pts} 복원 완료! (${noteName(midi)})`, 'perfect');
+        R.activeItem = null;
+        $('#arc-phase-pill').textContent = '✨ 완벽한 조율! 연주 계속';
+        $('#arc-phase-pill').className = 'arc-phase-pill play';
+        if (btnEl) { btnEl.classList.add('ok'); setTimeout(() => btnEl.classList.remove('ok'), 260); }
+      } else {
+        this.combo = 0; Bg3D.tier = 0;
+        AudioEngine.playMiss();
+        this.popText('조금 달라요! 다시 들어보세요', 'miss');
+        if (btnEl) { btnEl.classList.add('miss'); setTimeout(() => btnEl.classList.remove('miss'), 260); }
+      }
+      this.updateHUD();
+    }
+  },
+
+  pingSound() {
+    if (!this.active) return;
+    if (this.mode === 'jam') this.jam.call.forEach((m, i) => AudioEngine.playNote(m, i * 0.28, 0.7, 0.36));
+    else if (this.mode === 'defense') { const o = this.closestOrb(); if (o) { o.pulse = 1; AudioEngine.playNote(o.midi, 0, 1.0, 0.42); } }
+    else if (this.mode === 'restore' && this.res.activeItem) AudioEngine.playSourNote(this.res.activeItem.wrongMidi, 0.6);
+  },
+
+  loop(now) {
+    if (!this.active) return;
+    this.raf = requestAnimationFrame(t => this.loop(t));
+    const dt = clamp((now - this.lastT) / 1000, 0, 0.08);
+    this.lastT = now;
+
+    if (this.mode === 'jam') this.tickJam(dt);
+    else if (this.mode === 'defense') this.tickDefense(dt);
+    else this.tickRestore(dt);
+
+    const { g, W, H, dpr } = this;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+
+    if (this.mode === 'jam') this.drawJam();
+    else if (this.mode === 'defense') this.drawDefense();
+    else this.drawRestore();
+
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 1.8;
+      if (p.life <= 0) { this.particles.splice(i, 1); continue; }
+      g.globalAlpha = p.life; g.fillStyle = p.col;
+      g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+  },
+
+  finishArcade(cleared) {
+    this.stop();
+    const acc = this.total ? Math.round((this.hits / this.total) * 100) : 0;
+    const rank = this.score >= 1600 || acc >= 90 ? 'S' : this.score >= 900 || acc >= 75 ? 'A' : this.score >= 450 ? 'B' : 'C';
+    const expGain = Math.round(this.hits * 15 + this.maxCombo * 6);
+    const dustGain = Math.max(8, Math.floor(this.score / 120));
+
+    if (this.score > (Meta.data.arcadeBest[this.mode] || 0)) {
+      Meta.data.arcadeBest[this.mode] = this.score;
+      toast('🏆 아케이드 최고 기록 갱신!', 2400);
+    }
+    Meta.data.stardust += dustGain;
+    Meta.addExp(expGain);
+
+    const titleMap = {
+      jam: '🎵 비트 잼 : 콜 앤 리스폰스',
+      defense: '☄️ 음파 디펜스 : 코어 수호전',
+      restore: `✨ 명곡 복원 : ${RESTORE_SONGS[this.songKey].name}`
+    };
+    Game.type = 'arcade';
+    Game.correctCount = this.hits;
+    Game.maxCombo = this.maxCombo;
+    Game.lastResult = {
+      title: titleMap[this.mode], score: this.score, rank, acc,
+      maxCombo: this.maxCombo, perfect: this.perfects, stars: cleared ? 3 : 1,
+      expGain, dustGain, arcadeMode: this.mode
+    };
+    showResultModal();
+  }
+};
+
+/* =====================================================================
+   11. MODALS: RESULT, INSTRUMENT SHOP, PNG REPORT CARD, RANKING
+   ===================================================================== */
+function showResultModal() {
+  const r = Game.lastResult; if (!r) return;
+  $('#res-eyebrow').textContent = r.stars > 0 ? 'RESONANCE ACHIEVED' : 'CHALLENGE PAUSED';
+  $('#res-title').textContent = r.title;
+  $('#res-sub').textContent = `+${r.expGain} EXP · +${r.dustGain} 별빛 조각 획득`;
+  $('#res-rank').textContent = r.rank;
+  $('#res-score').innerHTML = `${r.score.toLocaleString('ko-KR')}<small>점</small>`;
+  $('#res-acc').textContent = `${r.acc}%`;
+  $('#res-combo').textContent = r.maxCombo;
+  $('#res-perf').textContent = r.perfect;
+  $('#res-note').textContent = r.stars === 3 ? '완벽한 청음과 집중력이었습니다!' : r.stars > 0 ? '좋아요! 3성 달성에 다시 도전해 보세요.' : '기준음 C4 스킬을 활용해 다시 조율해 보세요.';
+
+  const starEls = [...$('#res-stars').children];
+  starEls.forEach(s => s.classList.remove('lit'));
+  starEls.forEach((s, i) => {
+    if (i < r.stars) setTimeout(() => { s.classList.add('lit'); AudioEngine.playNote(72 + i * 4, 0, 0.5, 0.14, null, 'celesta'); }, 220 + i * 280);
+  });
+
+  Ranking.prepareResultBox();
+
+  const nextBtn = $('#res-next');
+  if (Game.type === 'rush' || Game.type === 'arcade') {
+    nextBtn.textContent = '⚡ 한 판만 더! (즉시 재도전)';
+    nextBtn.disabled = false;
+  } else {
+    const hasNext = Game.stage && Game.stage.id < STAGES.length;
+    nextBtn.textContent = hasNext ? `Stage ${Game.stage.id + 1} 다음 단계 →` : '전체 커리큘럼 완주!';
+    nextBtn.disabled = !hasNext;
+  }
+  $('#modal-result').classList.remove('hidden');
+}
+
+function openInstrumentsModal() {
+  const d = Meta.data;
+  $('#inst-grid').innerHTML = INSTRUMENTS.map(inst => {
+    const unlocked = d.unlockedInst.includes(inst.id);
+    const equipped = d.inst === inst.id;
+    return `
+      <div class="inst-card ${equipped ? 'equipped' : ''}">
+        <b>${INST_ICONS[inst.id]} ${inst.name}</b>
+        <p>${inst.desc}</p>
+        <div class="inst-actions">
+          <button class="inst-btn" data-prev="${inst.id}">미리 듣기</button>
+          ${equipped ? `<button class="inst-btn solid" disabled>장착 중</button>`
+            : unlocked ? `<button class="inst-btn solid" data-equip="${inst.id}">장착하기</button>`
+            : `<button class="inst-btn solid" data-buy="${inst.id}" data-cost="${inst.cost}">★ ${inst.cost} 해금</button>`}
+        </div>
+      </div>`;
+  }).join('');
+
+  $('#inst-grid').querySelectorAll('[data-prev]').forEach(b => b.addEventListener('click', () => {
+    [60, 64, 67, 72].forEach((m, i) => AudioEngine.playNote(m, i * 0.14, 1.4, 0.34, null, b.dataset.prev));
+  }));
+  $('#inst-grid').querySelectorAll('[data-equip]').forEach(b => b.addEventListener('click', () => {
+    d.inst = b.dataset.equip; Meta.save(); openInstrumentsModal(); renderHome();
+    toast('악기 음색을 변경했습니다!');
+  }));
+  $('#inst-grid').querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
+    const cost = +b.dataset.cost;
+    if (d.stardust < cost) { toast(`별빛 조각이 ${cost - d.stardust}개 부족해요!`); return; }
+    d.stardust -= cost; d.unlockedInst.push(b.dataset.buy); d.inst = b.dataset.buy;
+    Meta.save(); AudioEngine.playFanfare(); openInstrumentsModal(); renderHome();
+    toast('새 악기 음색을 해금하고 장착했어요!');
+  }));
+
+  $('#modal-instruments').classList.remove('hidden');
+}
+
+let reportCanvas = null;
+function renderReportCard() {
+  const r = Game.lastResult; if (!r) return;
+  const W = 600, H = 820, sc = 2;
+  const cv = document.createElement('canvas'); cv.width = W * sc; cv.height = H * sc;
+  const g = cv.getContext('2d'); g.scale(sc, sc);
+
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0d1019'); bg.addColorStop(1, '#06070c');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+  g.strokeStyle = '#d6bd86'; g.lineWidth = 1.6; g.strokeRect(18, 18, W - 36, H - 36);
+  g.strokeStyle = 'rgba(214,189,134,0.35)'; g.lineWidth = 0.8; g.strokeRect(26, 26, W - 52, H - 52);
+
+  g.textAlign = 'center';
+  g.fillStyle = '#d6bd86'; g.font = '500 12px Cinzel, serif';
+  g.fillText('THE SECOND PROJECT BY Y. YEOJUN', W / 2, 72);
+  g.fillStyle = '#f5df9f'; g.font = '500 38px Cinzel, serif';
+  g.fillText('RESONANCE', W / 2, 118);
+  g.fillStyle = '#ebe5d6'; g.font = '15px "Noto Serif KR", serif';
+  g.fillText('레조넌스 : 사라진 소리의 조율사', W / 2, 146);
+
+  g.strokeStyle = 'rgba(235,229,214,0.16)';
+  g.beginPath(); g.moveTo(56, 174); g.lineTo(W - 56, 174); g.stroke();
+
+  const tunerName = ($('#card-name').value || '').trim() || 'TUNER';
+  const lv = Meta.levelInfo();
+  g.textAlign = 'left'; g.fillStyle = '#928b7f'; g.font = '11px sans-serif';
+  g.fillText(`TUNER · Lv.${lv.lv} ${lv.title}`, 58, 212);
+  g.fillStyle = '#ebe5d6'; g.font = '24px "Noto Serif KR", serif';
+  g.fillText(tunerName, 58, 244);
+
+  g.fillStyle = '#928b7f'; g.font = '11px sans-serif';
+  g.fillText('CHALLENGE STAGE', 58, 286);
+  g.fillStyle = '#f5df9f'; g.font = '18px "Noto Serif KR", serif';
+  g.fillText(r.title, 58, 314);
+
+  g.textAlign = 'center'; g.fillStyle = '#f5df9f'; g.font = '500 104px Cinzel, serif';
+  g.fillText(r.rank, 155, 455);
+  g.textAlign = 'left'; g.fillStyle = '#ebe5d6'; g.font = '500 42px Cinzel, serif';
+  g.fillText(`${r.score.toLocaleString('ko-KR')} PTS`, 245, 425);
+  g.fillStyle = '#928b7f'; g.font = '15px sans-serif';
+  g.fillText(`정확도 ${r.acc}%  ·  최대 ${r.maxCombo}콤보  ·  PERFECT ${r.perfect}`, 245, 458);
+
+  const py = 540;
+  g.save(); g.globalCompositeOperation = 'destination-out';
+  [0, W].forEach(x => { g.beginPath(); g.arc(x, py, 16, 0, Math.PI * 2); g.fill(); });
+  g.restore();
+  g.strokeStyle = 'rgba(214,189,134,0.45)'; g.setLineDash([4, 6]);
+  g.beginPath(); g.moveTo(32, py); g.lineTo(W - 32, py); g.stroke(); g.setLineDash([]);
+
+  g.save(); g.translate(W - 135, py + 95); g.rotate(-0.12);
+  g.strokeStyle = '#d6bd86'; g.lineWidth = 2;
+  g.beginPath(); g.arc(0, 0, 56, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 0.8; g.beginPath(); g.arc(0, 0, 47, 0, Math.PI * 2); g.stroke();
+  g.textAlign = 'center'; g.fillStyle = '#f5df9f'; g.font = 'italic 16px Georgia, serif';
+  g.fillText('Y. Yeojun', 0, 4);
+  g.font = '9px Cinzel, serif'; g.fillText('CERTIFIED TUNER', 0, -24);
+  g.restore();
+
+  g.textAlign = 'left'; g.fillStyle = '#d6bd86'; g.font = '11px Cinzel, serif';
+  g.fillText('ARCADIA ACOUSTIC CERTIFICATE', 58, py + 54);
+  g.fillStyle = '#ebe5d6'; g.font = '14px "Noto Serif KR", serif';
+  g.fillText('이 조율사는 사라진 도시의 소리를', 58, py + 86);
+  g.fillText('아름다운 공명으로 되살렸음을 증명합니다.', 58, py + 110);
+
+  g.textAlign = 'center'; g.fillStyle = 'rgba(235,229,214,0.45)'; g.font = 'italic 11.5px "Noto Serif KR", serif';
+  g.fillText('Produced by Y. Yeojun · Music Education', W / 2, H - 36);
+
+  reportCanvas = cv;
+  $('#card-img').src = cv.toDataURL('image/png');
+}
+
+/* =====================================================================
+   11.5. FIREBASE REALTIME RANKING ENGINE (DYNAMIC IMPORT — SANDBOX SAFE)
+   ===================================================================== */
+const Ranking = {
+  db: null, auth: null, user: null, fsMod: null, appId: 'resonance-v3',
+  mode: 'local', tab: 'rush',
+  entries: [], schools: [],
+  selectedSchool: null,
+  pickingForResult: false,
+  unsub: null,
+  unsubSchools: null,
+  myId: null,
+
+  getLocalId() {
+    let id = Store.get('res3_uid');
+    if (!id) { id = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); Store.set('res3_uid', id); }
+    return id;
+  },
+
+  async init() {
+    this.myId = this.getLocalId();
+    this.appId = typeof __app_id !== 'undefined' ? __app_id : 'resonance-v3';
+    this.selectedSchool = Store.getJSON('res3_school', null);
+    const firstVisit = VisitCounter.isFirstInSession();
+
+    let cfg = null;
+    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+      try { cfg = JSON.parse(__firebase_config); } catch {}
+    } else if (USER_FIREBASE_CONFIG && USER_FIREBASE_CONFIG.apiKey && USER_FIREBASE_CONFIG.projectId) {
+      cfg = USER_FIREBASE_CONFIG;
+    }
+
+    if (!cfg) {
+      this.useLocal();
+      VisitCounter.initAbacus(firstVisit);
+      return;
+    }
+
+    try {
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+      ]);
+      this.fsMod = fsMod;
+      const app = appMod.initializeApp(cfg);
+      this.auth = authMod.getAuth(app);
+      this.db = fsMod.getFirestore(app);
+
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        await authMod.signInWithCustomToken(this.auth, __initial_auth_token);
+      } else {
+        await authMod.signInAnonymously(this.auth);
+      }
+      this.user = this.auth.currentUser;
+      if (!this.user) {
+        this.useLocal();
+        VisitCounter.initAbacus(firstVisit);
+        return;
+      }
+      this.myId = this.user.uid;
+
+      const colRef = fsMod.collection(this.db, 'artifacts', this.appId, 'public', 'data', 'resonance_rankings');
+      const schRef = fsMod.collection(this.db, 'artifacts', this.appId, 'public', 'data', 'schools');
+
+      this.unsub = fsMod.onSnapshot(
+        colRef,
+        snap => {
+          this.entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          this.mode = 'live';
+          this.syncBadges();
+          this.updateTicker();
+          if (!$('#modal-ranking').classList.contains('hidden')) {
+            this.renderSchoolPicker();
+            this.renderList();
+          }
+        },
+        () => {
+          this.useLocal();
+        }
+      );
+
+      this.unsubSchools = fsMod.onSnapshot(
+        schRef,
+        snap => {
+          this.schools = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          if (!$('#modal-ranking').classList.contains('hidden')) this.renderSchoolPicker();
+        },
+        () => {}
+      );
+
+      VisitCounter.initFirebase(this.db, this.appId, firstVisit, fsMod);
+    } catch {
+      this.useLocal();
+      VisitCounter.initAbacus(firstVisit);
+    }
+  },
+
+  useLocal() {
+    this.mode = 'local';
+    this.entries = Store.getJSON('res3_local_rank', []);
+    this.schools = Store.getJSON('res3_local_schools', []);
+    this.syncBadges();
+    this.updateTicker();
+  },
+
+  syncBadges() {
+    const isLive = this.mode === 'live';
+    const text = isLive ? 'LIVE · 실시간 연동' : 'LOCAL · 기기 내 랭킹';
+    ['#home-rank-badge', '#res-rank-badge', '#modal-rank-badge'].forEach(sel => {
+      const el = $(sel); if (!el) return;
+      el.textContent = text;
+      el.className = `rank-badge ${isLive ? 'live' : 'local'}`;
+    });
+  },
+
+  esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); },
+
+  hasProfanity(text) {
+    const clean = text.toLowerCase().replace(/\s+/g, '');
+    return BAD_WORDS.some(w => clean.includes(w));
+  },
+
+  schoolEntries() {
+    if (!this.selectedSchool) return [];
+    return this.entries.filter(e => e.schoolId === this.selectedSchool.id);
+  },
+
+  schoolMemberCount(schoolId) {
+    return this.entries.filter(e => e.schoolId === schoolId).length;
+  },
+
+  sortedRush() {
+    return this.schoolEntries().filter(e => (e.rushScore || 0) > 0)
+      .sort((a, b) => (b.rushScore - a.rushScore) || (b.rushCombo - a.rushCombo))
+      .slice(0, 30);
+  },
+
+  sortedStory() {
+    return this.schoolEntries().filter(e => (e.storyStars || 0) > 0 || (e.storyScore || 0) > 0)
+      .sort((a, b) => (b.storyStars - a.storyStars) || (b.level - a.level) || (b.storyScore - a.storyScore))
+      .slice(0, 30);
+  },
+
+  sortedClasses() {
+    const map = new Map();
+    for (const e of this.schoolEntries()) {
+      const g = (e.group || '').trim();
+      if (!g) continue;
+      const pts = (e.rushScore || 0) + (e.storyScore || 0);
+      if (!map.has(g)) map.set(g, { group: g, total: 0, count: 0 });
+      const row = map.get(g);
+      row.total += pts; row.count++;
+    }
+    return [...map.values()]
+      .map(r => ({ ...r, avg: Math.round(r.total / r.count) }))
+      .sort((a, b) => (b.total - a.total) || (b.avg - a.avg))
+      .slice(0, 30);
+  },
+
+  updateTicker() {
+    const el = $('#ticker-text'); if (!el) return;
+    if (!this.selectedSchool) {
+      el.textContent = '우리 학교를 선택해 학교별 명예의 전당 1위를 확인해 보세요!';
+      return;
+    }
+    const sName = this.esc(this.selectedSchool.name);
+    const rushTop = this.sortedRush()[0];
+    const storyTop = this.sortedStory()[0];
+    if (rushTop) {
+      const grp = rushTop.group ? `[${this.esc(rushTop.group)}] ` : '';
+      el.innerHTML = `🏫 ${sName} 1위 <b>${grp}${this.esc(rushTop.name)}</b> · ${Number(rushTop.rushScore).toLocaleString('ko-KR')}점`;
+    } else if (storyTop) {
+      const grp = storyTop.group ? `[${this.esc(storyTop.group)}] ` : '';
+      el.innerHTML = `🏫 ${sName} 1위 <b>${grp}${this.esc(storyTop.name)}</b> · ★${storyTop.storyStars}/36`;
+    } else {
+      el.innerHTML = `🏫 <b>${sName}</b> 첫 번째 마에스트로에 도전해 보세요!`;
+    }
+  },
+
+  selectSchool(school) {
+    this.selectedSchool = { id: school.id, name: school.name };
+    Store.setJSON('res3_school', this.selectedSchool);
+    this.updateTicker();
+    this.syncResultSchoolLabel();
+
+    if (this.pickingForResult) {
+      this.pickingForResult = false;
+      $('#modal-ranking').classList.add('hidden');
+      toast(`🏫 ${school.name} 선택 완료! 이제 기록을 등록해 보세요.`, 1800);
+      return;
+    }
+    this.showBoardView();
+  },
+
+  async addSchool(rawName) {
+    const name = String(rawName || '').trim().replace(/\s+/g, ' ');
+    if (name.length < 2 || name.length > 20) {
+      toast('학교 이름은 2~20자로 입력해 주세요.'); return;
+    }
+    if (this.hasProfanity(name)) {
+      toast('사용할 수 없는 단어가 포함되어 있습니다.'); return;
+    }
+    const existing = this.schools.find(s => s.name.replace(/\s+/g, '').toLowerCase() === name.replace(/\s+/g, '').toLowerCase());
+    if (existing) {
+      this.selectSchool(existing);
+      return;
+    }
+    const id = 'sch_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    const schoolObj = { id, name, createdAt: Date.now() };
+
+    try {
+      if (this.mode === 'live' && this.db && this.user && this.fsMod) {
+        const ref = this.fsMod.doc(this.db, 'artifacts', this.appId, 'public', 'data', 'schools', id);
+        await this.fsMod.setDoc(ref, schoolObj);
+      } else {
+        this.schools.push(schoolObj);
+        Store.setJSON('res3_local_schools', this.schools);
+      }
+      toast(`🏫 '${name}' 학교가 새로 등록되었습니다!`, 1800);
+      this.selectSchool(schoolObj);
+    } catch {
+      toast('학교 등록 중 오류가 발생했습니다. 다시 시도해 주세요.');
+    }
+  },
+
+  showPickerView() {
+    $('#rank-school-bar').classList.add('hidden');
+    $('#rank-board-wrap').classList.add('hidden');
+    $('#school-picker').classList.remove('hidden');
+    $('#school-search-input').value = '';
+    this.renderSchoolPicker();
+    setTimeout(() => $('#school-search-input').focus(), 60);
+  },
+
+  showBoardView() {
+    if (!this.selectedSchool) { this.showPickerView(); return; }
+    $('#school-picker').classList.add('hidden');
+    $('#rank-school-bar').classList.remove('hidden');
+    $('#rank-board-wrap').classList.remove('hidden');
+    $('#rank-school-name').textContent = this.selectedSchool.name;
+    this.renderList();
+  },
+
+  renderSchoolPicker() {
+    const q = ($('#school-search-input').value || '').trim();
+    const qNorm = q.toLowerCase().replace(/\s+/g, '');
+    const qCho = getChoseong(qNorm);
+
+    const enriched = this.schools.map(s => ({ ...s, count: this.schoolMemberCount(s.id) }))
+      .sort((a, b) => (b.count - a.count) || ((b.createdAt || 0) - (a.createdAt || 0)));
+
+    const filtered = qNorm
+      ? enriched.filter(s => {
+          const n = s.name.toLowerCase().replace(/\s+/g, '');
+          return n.includes(qNorm) || getChoseong(n).includes(qCho);
+        })
+      : enriched;
+
+    const exact = qNorm && this.schools.some(s => s.name.toLowerCase().replace(/\s+/g, '') === qNorm);
+    const addBtn = $('#btn-add-school');
+    if (q.length >= 2 && !exact) {
+      addBtn.textContent = `+ '${q}' 새 학교 추가하기`;
+      addBtn.classList.remove('hidden');
+    } else {
+      addBtn.classList.add('hidden');
+    }
+
+    $('#school-chips-label').textContent = q ? `검색 결과 (${filtered.length})` : `등록된 학교 (${enriched.length})`;
+    const box = $('#school-chips');
+    if (!filtered.length) {
+      box.innerHTML = `<div class="rank-empty" style="width:100%;padding:20px 8px">${q ? '일치하는 학교가 없어요. 위 버튼을 눌러 새 학교를 추가해 보세요!' : '아직 등록된 학교가 없어요. 위 검색창에 우리 학교 이름을 입력해 추가해 보세요!'}</div>`;
+      return;
+    }
+    box.innerHTML = filtered.slice(0, 24).map(s => `
+      <button type="button" class="school-chip" data-sid="${s.id}">
+        <span>🏫 ${this.esc(s.name)}</span>
+        <small>${s.count}명</small>
+      </button>`).join('');
+    box.querySelectorAll('.school-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const s = this.schools.find(x => x.id === btn.dataset.sid);
+        if (s) this.selectSchool(s);
+      });
+    });
+  },
+
+  syncResultSchoolLabel() {
+    const el = $('#reg-school-label'); if (!el) return;
+    if (this.selectedSchool) {
+      el.innerHTML = `학교: <b>🏫 ${this.esc(this.selectedSchool.name)}</b>`;
+    } else {
+      el.innerHTML = `학교: <b style="color:var(--rose)">미선택 (먼저 선택해 주세요)</b>`;
+    }
+  },
+
+  prepareResultBox() {
+    const r = Game.lastResult;
+    const show = !!r && (Game.type === 'rush' || Game.type === 'arcade' ? r.score > 0 : r.stars > 0);
+    $('#res-reg-box').style.display = show ? 'block' : 'none';
+    $('#reg-group').value = Store.get('res3_group', '') || '';
+    $('#reg-name').value = Store.get('res3_nick', '') || '';
+    $('#reg-status').textContent = '';
+    $('#btn-reg-submit').disabled = false;
+    this.syncResultSchoolLabel();
+    this.syncBadges();
+  },
+
+  async submitCurrent() {
+    const r = Game.lastResult; if (!r) return;
+    const status = $('#reg-status');
+
+    if (!this.selectedSchool) {
+      status.style.color = 'var(--gold2)';
+      status.textContent = '먼저 우리 학교를 선택하거나 추가해 주세요.';
+      this.pickingForResult = true;
+      this.openModal('rush', true);
+      return;
+    }
+
+    const group = ($('#reg-group').value || '').trim().slice(0, 10);
+    const name = ($('#reg-name').value || '').trim().slice(0, 10);
+
+    if (!name) { status.style.color = 'var(--rose)'; status.textContent = '이름 또는 닉네임을 입력해 주세요.'; return; }
+    if (this.hasProfanity(name) || this.hasProfanity(group)) {
+      status.style.color = 'var(--rose)'; status.textContent = '사용할 수 없는 단어가 포함되어 있습니다.'; return;
+    }
+
+    const maxPlausible = Math.max(1500, Game.correctCount * 1100 + Game.maxCombo * 80);
+    if (r.score > maxPlausible) {
+      status.style.color = 'var(--rose)'; status.textContent = '기록 검증에 실패했습니다.'; return;
+    }
+
+    Store.set('res3_group', group);
+    Store.set('res3_nick', name);
+    $('#btn-reg-submit').disabled = true;
+    status.style.color = 'var(--gold2)'; status.textContent = `${this.selectedSchool.name} 명예의 전당에 기록을 새기는 중…`;
+
+    const d = Meta.data, lv = Meta.levelInfo();
+    const totalStars = Object.values(d.stars).reduce((a, b) => a + b, 0);
+    const totalStoryScore = Object.values(d.best).reduce((a, b) => a + b, 0);
+    const bestArcade = Math.max(d.rushBest || 0, d.arcadeBest?.jam || 0, d.arcadeBest?.defense || 0, d.arcadeBest?.restore || 0);
+    const docId = `${this.myId}_${this.selectedSchool.id}`;
+    const prev = this.entries.find(e => e.id === docId) || {};
+    const curRunArcade = (Game.type === 'rush' || Game.type === 'arcade') ? r.score : 0;
+    const newRushScore = Math.max(prev.rushScore || 0, curRunArcade, bestArcade);
+
+    const payload = {
+      uid: this.myId,
+      schoolId: this.selectedSchool.id,
+      schoolName: this.selectedSchool.name,
+      name, group,
+      inst: d.inst || 'piano',
+      level: lv.lv,
+      rushScore: newRushScore,
+      rushCombo: curRunArcade >= (prev.rushScore || 0) ? r.maxCombo : (prev.rushCombo || 0),
+      rushAcc: curRunArcade >= (prev.rushScore || 0) ? r.acc : (prev.rushAcc || 0),
+      storyStars: Math.max(prev.storyStars || 0, totalStars),
+      storyScore: Math.max(prev.storyScore || 0, totalStoryScore),
+      updatedAt: Date.now()
+    };
+
+    try {
+      if (this.mode === 'live' && this.db && this.user && this.fsMod) {
+        const ref = this.fsMod.doc(this.db, 'artifacts', this.appId, 'public', 'data', 'resonance_rankings', docId);
+        await this.fsMod.setDoc(ref, payload, { merge: true });
+      } else {
+        const idx = this.entries.findIndex(e => e.id === docId);
+        if (idx >= 0) this.entries[idx] = { id: docId, ...payload };
+        else this.entries.push({ id: docId, ...payload });
+        Store.setJSON('res3_local_rank', this.entries);
+        this.updateTicker();
+      }
+
+      const list = (Game.type === 'rush' || Game.type === 'arcade') ? this.sortedRush() : this.sortedStory();
+      const rankPos = list.findIndex(e => e.id === docId) + 1;
+      status.style.color = 'var(--sage)';
+      status.textContent = rankPos > 0 ? `✨ 등록 완료! ${this.selectedSchool.name} ${rankPos}위입니다!` : `✨ ${this.selectedSchool.name} 명예의 전당에 등록되었습니다!`;
+      toast(rankPos > 0 ? `🏆 ${this.selectedSchool.name} 현재 ${rankPos}위!` : '🏆 명예의 전당 등록 완료!', 2600);
+      AudioEngine.playFanfare();
+      Bg3D.burst(2);
+      FX.spawnClick(window.innerWidth / 2, window.innerHeight * 0.45, true);
+    } catch {
+      status.style.color = 'var(--rose)'; status.textContent = '등록 중 오류가 발생했습니다. 다시 시도해 주세요.';
+      $('#btn-reg-submit').disabled = false;
+    }
+  },
+
+  openModal(tab = 'rush', forcePicker = false) {
+    this.tab = tab;
+    document.querySelectorAll('#rank-tabs button').forEach(b => b.classList.toggle('on', b.dataset.rtab === tab));
+    this.syncBadges();
+    $('#modal-ranking').classList.remove('hidden');
+    if (forcePicker || !this.selectedSchool) this.showPickerView();
+    else this.showBoardView();
+  },
+
+  renderList() {
+    if (!this.selectedSchool) return;
+    const box = $('#rank-list');
+    const crown = i => i === 0 ? '👑' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}`;
+    const topCls = i => i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+    const myDocId = `${this.myId}_${this.selectedSchool.id}`;
+    const sName = this.esc(this.selectedSchool.name);
+
+    if (this.tab === 'rush') {
+      const list = this.sortedRush();
+      if (!list.length) { box.innerHTML = `<div class="rank-empty">아직 <b>${sName}</b>의 아케이드 / RUSH 기록이 없어요.<br>아케이드 3종 또는 60초 타임어택에 도전해 첫 번째 마에스트로가 되어 보세요!</div>`; return; }
+      box.innerHTML = list.map((e, i) => `
+        <div class="rank-row ${topCls(i)} ${e.id === myDocId ? 'me' : ''}">
+          <div class="rk-pos">${crown(i)}</div>
+          <div class="rk-main">
+            <div class="rk-name-line">
+              ${e.group ? `<span class="rk-group">${this.esc(e.group)}</span>` : ''}
+              <span class="rk-name">${INST_ICONS[e.inst] || '🎹'} ${this.esc(e.name)}</span>
+              ${e.id === myDocId ? '<span class="rk-me-tag">ME</span>' : ''}
+            </div>
+            <div class="rk-sub">최대 ${e.rushCombo || 0}콤보 · 정확도 ${e.rushAcc || 0}% · Lv.${e.level || 1}</div>
+          </div>
+          <div class="rk-score"><b class="num">${Number(e.rushScore).toLocaleString('ko-KR')}</b><span>PTS</span></div>
+        </div>`).join('');
+    } else if (this.tab === 'story') {
+      const list = this.sortedStory();
+      if (!list.length) { box.innerHTML = `<div class="rank-empty">아직 <b>${sName}</b>의 스토리 마스터 기록이 없어요.<br>스토리 스테이지를 클리어하고 기록을 등록해 보세요!</div>`; return; }
+      box.innerHTML = list.map((e, i) => `
+        <div class="rank-row ${topCls(i)} ${e.id === myDocId ? 'me' : ''}">
+          <div class="rk-pos">${crown(i)}</div>
+          <div class="rk-main">
+            <div class="rk-name-line">
+              ${e.group ? `<span class="rk-group">${this.esc(e.group)}</span>` : ''}
+              <span class="rk-name">${INST_ICONS[e.inst] || '🎹'} ${this.esc(e.name)}</span>
+              ${e.id === myDocId ? '<span class="rk-me-tag">ME</span>' : ''}
+            </div>
+            <div class="rk-sub">Lv.${e.level || 1} · 누적 점수 ${Number(e.storyScore || 0).toLocaleString('ko-KR')}점</div>
+          </div>
+          <div class="rk-score"><b class="num">★ ${e.storyStars || 0}</b><span>/ 36</span></div>
+        </div>`).join('');
+    } else {
+      const list = this.sortedClasses();
+      if (!list.length) { box.innerHTML = `<div class="rank-empty">아직 <b>${sName}</b>에 학반이 등록된 기록이 없어요.<br>기록 등록 시 학반(예: 2-1)을 입력하면 우리 학교 학반 대항전에 자동 집계됩니다!</div>`; return; }
+      box.innerHTML = list.map((c, i) => `
+        <div class="rank-row ${topCls(i)}">
+          <div class="rk-pos">${crown(i)}</div>
+          <div class="rk-main">
+            <div class="rk-name-line"><span class="rk-name">🏫 ${this.esc(c.group)}</span></div>
+            <div class="rk-sub">참여 ${c.count}명 · 평균 ${c.avg.toLocaleString('ko-KR')}점</div>
+          </div>
+          <div class="rk-score"><b class="num">${c.total.toLocaleString('ko-KR')}</b><span>총점</span></div>
+        </div>`).join('');
+    }
+  }
+};
+
+/* =====================================================================
+   12. HOME RENDER & EVENTS
+   ===================================================================== */
+function openScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('#screen-' + name).classList.add('active');
+  if (name === 'home') {
+    clearInterval(Game.timerId); Arcade.stop(); Bg3D.tier = 0; renderHome();
+    if (AudioEngine.bgmOn) AudioEngine.startBgm();
+  } else AudioEngine.stopBgm();
+}
+
+function renderHome() {
+  const d = Meta.data, lv = Meta.levelInfo();
+  $('#prof-lv').textContent = `Lv.${lv.lv}`;
+  $('#prof-title').textContent = lv.title;
+  $('#prof-exp-text').textContent = `${lv.rem} / ${lv.need} EXP`;
+  $('#prof-exp-fill').style.width = `${(lv.rem / lv.need) * 100}%`;
+  $('#prof-stardust').textContent = `★ ${d.stardust}`;
+  $('#btn-prof-inst').textContent = `음색: ${INSTRUMENTS.find(x => x.id === d.inst)?.name || '그랜드 피아노'}`;
+  $('#rush-best').textContent = Number(d.rushBest || 0).toLocaleString('ko-KR');
+  $('#best-jam').textContent = `최고 ${Number(d.arcadeBest?.jam || 0).toLocaleString('ko-KR')}점`;
+  $('#best-defense').textContent = `최고 ${Number(d.arcadeBest?.defense || 0).toLocaleString('ko-KR')}점`;
+  $('#best-restore').textContent = `최고 ${Number(d.arcadeBest?.restore || 0).toLocaleString('ko-KR')}점`;
+
+  // 3 Real-Time Quests
+  $('#quest-grid').innerHTML = Meta.questDefs().map(q => {
+    const done = q.cur >= q.max, claimed = !!d.claimed[q.id];
+    const pct = Math.min(100, (q.cur / q.max) * 100);
+    return `
+      <div class="q-card ${done && !claimed ? 'ready' : ''}">
+        <div class="q-top"><span class="q-name">${q.name}</span><span class="q-rew">+${q.rew} ★</span></div>
+        <div class="q-bar"><i style="width:${pct}%"></i></div>
+        <div class="q-foot">
+          <span class="num">${Math.min(q.cur, q.max)} / ${q.max}</span>
+          ${claimed ? '<span style="color:var(--sage)">수령 완료</span>'
+            : done ? `<button class="q-claim" data-claim="${q.id}" data-rew="${q.rew}">보상 받기</button>`
+            : '<span>진행 중</span>'}
+        </div>
+      </div>`;
+  }).join('');
+  $('#quest-grid').querySelectorAll('[data-claim]').forEach(b => b.addEventListener('click', () => {
+    d.claimed[b.dataset.claim] = true; d.stardust += +b.dataset.rew;
+    Meta.save(); AudioEngine.playFanfare(); renderHome();
+    toast(`★ 별빛 조각 +${b.dataset.rew} 획득!`);
+  }));
+
+  // 4 Acts × 12 Stages
+  let totalStars = 0;
+  $('#curriculum-container').innerHTML = ACTS.map(act => {
+    const list = STAGES.filter(s => s.act === act.id);
+    return `
+      <div class="act-block">
+        <div class="act-header">
+          <h3><span>${act.no}</span>${act.title}</h3>
+          <small>${act.sub}</small>
+        </div>
+        <div class="stage-grid">
+          ${list.map(st => {
+            const s = d.stars[st.id] || 0; totalStars += s;
+            const best = d.best[st.id] || 0;
+            return `
+              <button class="st-card" data-st="${st.id}">
+                <div class="glare"></div>
+                <div class="st-top">
+                  <span class="st-no">STAGE ${st.id}</span>
+                  <span class="st-stars">${[1,2,3].map(i => i <= s ? '<b>★</b>' : '★').join('')}</span>
+                </div>
+                <div class="st-title">${st.title}</div>
+                <div class="st-desc">${st.desc}</div>
+                <div class="st-foot">
+                  <span>${best ? `최고 ${best.toLocaleString()}점` : '도전 가능'}</span>
+                  <span>입장 →</span>
+                </div>
+              </button>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }).join('');
+  $('#total-stars-label').textContent = `★ ${totalStars} / ${STAGES.length * 3}`;
+
+  document.querySelectorAll('.st-card').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--mx', `${x * 100}%`); card.style.setProperty('--my', `${y * 100}%`);
+      card.style.transform = `rotateX(${(0.5 - y) * 8}deg) rotateY(${(x - 0.5) * 8}deg)`;
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    card.addEventListener('click', () => {
+      AudioEngine.unlock();
+      Game.startStory(STAGES.find(s => s.id === +card.dataset.st), false);
+    });
+  });
+}
+
+// Event Bindings
+$('#btn-skip-opening').addEventListener('click', () => Opening3D.finish());
+$('#btn-replay-opening').addEventListener('click', () => { AudioEngine.stopBgm(); Opening3D.start(); });
+$('#btn-bgm').addEventListener('click', () => AudioEngine.toggleBgm());
+$('#btn-instruments').addEventListener('click', () => { AudioEngine.unlock(); openInstrumentsModal(); });
+$('#btn-prof-inst').addEventListener('click', () => { AudioEngine.unlock(); openInstrumentsModal(); });
+$('#inst-close').addEventListener('click', () => $('#modal-instruments').classList.add('hidden'));
+
+// 3-Mode Arcade Events
+$('#btn-play-jam').addEventListener('click', () => Arcade.start('jam'));
+$('#btn-play-defense').addEventListener('click', () => Arcade.start('defense'));
+$('#btn-play-restore').addEventListener('click', () => Arcade.start('restore'));
+$('#btn-arc-home').addEventListener('click', () => openScreen('home'));
+$('#btn-arc-ping').addEventListener('click', () => Arcade.pingSound());
+$('#btn-arc-c4').addEventListener('click', () => { AudioEngine.playNote(60, 0, 1.4, 0.4); toast('기준음 도(C4)', 900); });
+document.querySelectorAll('#restore-song-row .arc-song-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    Arcade.songKey = btn.dataset.song;
+    document.querySelectorAll('#restore-song-row .arc-song-pill').forEach(b => b.classList.toggle('on', b === btn));
+  });
+});
+window.addEventListener('resize', () => { if (Arcade.active) Arcade.resize(); });
+
+// Ranking & School Picker Events
+$('#btn-ranking').addEventListener('click', () => { AudioEngine.unlock(); Ranking.pickingForResult = false; Ranking.openModal('rush'); });
+$('#hall-ticker').addEventListener('click', () => { AudioEngine.unlock(); Ranking.pickingForResult = false; Ranking.openModal('rush'); });
+$('#rank-close').addEventListener('click', () => { Ranking.pickingForResult = false; $('#modal-ranking').classList.add('hidden'); });
+$('#btn-change-school').addEventListener('click', () => Ranking.showPickerView());
+$('#btn-reg-pick-school').addEventListener('click', () => { Ranking.pickingForResult = true; Ranking.openModal('rush', true); });
+$('#school-search-input').addEventListener('input', () => Ranking.renderSchoolPicker());
+$('#btn-add-school').addEventListener('click', () => Ranking.addSchool($('#school-search-input').value));
+$('#btn-reg-submit').addEventListener('click', () => Ranking.submitCurrent());
+document.querySelectorAll('#rank-tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    Ranking.tab = btn.dataset.rtab;
+    document.querySelectorAll('#rank-tabs button').forEach(b => b.classList.toggle('on', b === btn));
+    Ranking.renderList();
+  });
+});
+
+$('#cutscene').addEventListener('click', e => {
+  if (e.target.id === 'btn-cine-skip') Cutscene.close();
+  else Cutscene.next();
+});
+
+document.querySelectorAll('.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b === btn));
+    $('#pane-arcade').classList.toggle('hidden', btn.dataset.tab !== 'arcade');
+    $('#pane-story').classList.toggle('hidden', btn.dataset.tab !== 'story');
+    $('#pane-rush').classList.toggle('hidden', btn.dataset.tab !== 'rush');
+  });
+});
+
+document.querySelectorAll('#heart-mode-pill button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    Game.heartMode = btn.dataset.hmode;
+    document.querySelectorAll('#heart-mode-pill button').forEach(b => b.classList.toggle('on', b === btn));
+    toast(Game.heartMode === 'practice' ? '연습 모드: 하트와 타이머 없이 편하게 학습해요' : '실전 모드: 하트 3개 + 타임 텐션 바로 도전해요', 1600);
+  });
+});
+
+$('#btn-start-rush').addEventListener('click', () => { AudioEngine.unlock(); Game.startRush(); });
+$('#btn-home').addEventListener('click', () => openScreen('home'));
+$('#btn-replay').addEventListener('click', () => { Game.replayed = true; Game.playCurrent(false); });
+$('#sk-ref').addEventListener('click', () => Game.useSkill('ref'));
+$('#sk-slow').addEventListener('click', () => Game.useSkill('slow'));
+$('#sk-filter').addEventListener('click', () => Game.useSkill('filter'));
+$('#btn-clear-motif').addEventListener('click', () => { Game.motifInput = []; Game.renderMotifPills(); });
+
+$('#res-next').addEventListener('click', () => {
+  $('#modal-result').classList.add('hidden');
+  if (Game.type === 'rush') Game.startRush();
+  else if (Game.type === 'arcade') Arcade.start(Arcade.mode);
+  else if (Game.stage && Game.stage.id < STAGES.length) Game.startStory(STAGES.find(s => s.id === Game.stage.id + 1), false);
+});
+$('#res-retry').addEventListener('click', () => {
+  $('#modal-result').classList.add('hidden');
+  if (Game.type === 'rush') Game.startRush();
+  else if (Game.type === 'arcade') Arcade.start(Arcade.mode);
+  else Game.startStory(Game.stage, true);
+});
+$('#res-home').addEventListener('click', () => { $('#modal-result').classList.add('hidden'); openScreen('home'); });
+$('#res-card').addEventListener('click', () => {
+  $('#card-name').value = Store.get('res3_name', '') || '';
+  $('#modal-card').classList.remove('hidden'); renderReportCard();
+});
+$('#card-name').addEventListener('input', e => { Store.set('res3_name', e.target.value.trim().slice(0, 20)); renderReportCard(); });
+$('#card-close').addEventListener('click', () => $('#modal-card').classList.add('hidden'));
+$('#card-save').addEventListener('click', () => {
+  if (!reportCanvas) return;
+  const a = document.createElement('a'); a.href = reportCanvas.toDataURL('image/png');
+  a.download = `RESONANCE_리포트_${Date.now()}.png`; document.body.appendChild(a); a.click(); a.remove();
+  toast('리포트 카드 이미지를 저장했어요!');
+});
+
+// Keyboard Shortcuts
+window.addEventListener('keydown', e => {
+  if (!$('#modal-result').classList.contains('hidden')) return;
+  if (!$('#modal-ranking').classList.contains('hidden')) return;
+
+  if ($('#screen-arcade').classList.contains('active') && Arcade.active) {
+    if (e.code === 'Space') { e.preventDefault(); Arcade.pingSound(); return; }
+    const k = e.key.toUpperCase();
+    const note = ALL_NOTES.find(n => n.key === k);
+    if (note) {
+      const btn = document.querySelector(`[data-arc-midi="${note.midi}"]`);
+      if (btn) { btn.classList.add('active'); setTimeout(() => btn.classList.remove('active'), 140); }
+      Arcade.onKey(note.midi, btn, null);
+    }
+    return;
+  }
+
+  if (!$('#screen-play').classList.contains('active')) return;
+  if (e.code === 'Space') { e.preventDefault(); Game.replayed = true; Game.playCurrent(false); return; }
+
+  const k = e.key.toUpperCase(), q = Game.currentQ;
+  if (!q || Game.locked) return;
+  if (q.mode === 'single' || q.mode === 'motif') {
+    const note = ALL_NOTES.find(n => n.key === k);
+    if (note) {
+      const btn = document.querySelector(`[data-midi="${note.midi}"]`);
+      if (btn) { btn.classList.add('active'); setTimeout(() => btn.classList.remove('active'), 140); }
+      Game.handlePianoInput(note.midi, btn, null);
+    }
+  } else if (k >= '1' && k <= '7') {
+    document.querySelectorAll('.choice-btn')[+k - 1]?.click();
+  }
+});
+
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => AudioEngine.unlock(), { once: true, passive: true }));
+
+function bootApp() {
+  Meta.load();
+  Bg3D.init();
+  FX.init();
+  OrbFX.init();
+  renderHome();
+  Ranking.init();
+  Opening3D.start();
+}
+if (document.readyState === 'complete') bootApp();
+else window.addEventListener('load', bootApp);
+</script>
+</body>
+</html>
